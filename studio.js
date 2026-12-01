@@ -81,7 +81,7 @@ function initStudio() {
       <h3 style="margin-top:0;">2. Free-Write Script & Book Notebook</h3>
       <textarea id="notebookBox" rows="5" placeholder="Write your scene or add a template above...">${savedDraft}</textarea>
       <div style="text-align:center; margin-top:10px;">
-        <button class="btn" onclick="createCustomScene()">🎥 Translate & Animate</button>
+        <button class="btn" onclick="Scene()">🎥 Translate & Animate</button>
         <button class="btn btn-alt" onclick="readNotebook()">🔊 Read Spanish</button>
         <button class="btn btn-alt" onclick="saveSceneToLibrary()">💾 Save Scene</button>
         <button class="btn btn-alt" onclick="clearNotebook()">🗑️ Clear</button>
@@ -107,7 +107,7 @@ function fillTemplate() {
   const line = `SCENE: In ${document.getElementById('selSetting').value}, ${document.getElementById('selHero').value} ${document.getElementById('selAction').value} and says "${document.getElementById('selLine').value}"`;
   const box = document.getElementById('notebookBox');
   box.value = box.value ? box.value + "\n\n" + line : line;
-  createCustomScene();
+  Scene();
 }
 
 function toggleCheatSheet() { const b = document.getElementById('cheatSheetBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
@@ -123,6 +123,14 @@ function offlineStoryTranslate(rawText) {
   });
   return out.replace(/\bun\s+(hiena|lonchera|noche|selva|tormenta|tienda|cámara|foto|historia|escena)\b/gi, "una $1")
             .replace(/\bel\s+(hiena|lonchera|noche|selva|tormenta|tienda|cámara|foto|historia|escena)\b/gi, "la $1");
+}
+
+
+function openGoogleTranslate() {
+  const text = document.getElementById('notebookBox').value.trim();
+  if (!text) return;
+  const url = "https://google.com" + encodeURIComponent(text) + "&op=translate";
+  window.open(url, "_blank", "noopener");
 }
 
 async function createCustomScene() {
