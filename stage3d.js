@@ -29,6 +29,18 @@ function makeTransparentCutout(imgEl) {
   ctx.putImageData(imgData, 0, 0);
   imgEl.src = c.toDataURL('image/png');
 }
+function smartFallbackImg(img) {
+  const step = Number(img.dataset.step || 0);
+  const base = img.dataset.base;
+  if (!base) { img.style.display = 'none'; return; }
+  const tries = [`${base}.png`, `${base}.jpg`, `${base}.jpeg`, `${base}.PNG`, `${base}.JPG`];
+  if (step < tries.length) {
+    img.dataset.step = step + 1;
+    img.src = tries[step];
+  } else {
+    img.style.display = 'none';
+  }
+}
 
 function playAnimatedStage(enText, esText) {
   document.getElementById('movieStageWrap').style.display = 'block';
