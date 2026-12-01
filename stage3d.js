@@ -71,31 +71,26 @@ function playAnimatedStage(enText, esText) {
   const propBase = /\b(bone\w*|fossil\w*|dig\w*|dug|skull\w*)\b/.test(low) ? "prop_bones" :
     /\b(crystal\w*|gem\w*|treasure\w*|gold\w*)\b/.test(low) ? "prop_crystals" : "";
 
-  const quoteMatch = esText.match(/["«“](.*?)["»”]/);
-  const subText = quoteMatch ? quoteMatch.at(1) : esText.slice(0, 80);
-  document.getElementById('stageSubtitle').innerText = `💬 "${subText}"`;
+  document.getElementById('stageSubtitle').innerText = "";
 
   const box = document.getElementById('canvas3dBox');
   box.innerHTML = `
     <div style="position:relative; width:100%; max-width:660px; height:320px; overflow:hidden; border-radius:12px; border:2px solid #84764f; background:linear-gradient(135deg,#1c1f1d,#176564); box-shadow:0 10px 25px rgba(0,0,0,0.45);">
       <img id="bgLayer" src="${bgBase}.png" data-base="${bgBase}" onerror="smartFallbackImg(this)" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 14s ease-out;" />
-      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.68) 100%);"></div>
-      ${flyerBase ? `<img id="flyLayer" src="${flyerBase}.png" data-base="${flyerBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; top:22px; left:60px; width:135px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));" />` : ''}
-      ${propBase ? `<img src="${propBase}.png" data-base="${propBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:58px; left:34%; width:125px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));" />` : ''}
-      <img id="heroLayer" src="${heroBase}.png" data-base="${heroBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:56px; left:8%; height:155px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />
-      ${villainBase ? `<img id="villainLayer" src="${villainBase}.png" data-base="${villainBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:56px; right:30%; height:150px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />` : ''}
-      ${dinoBase ? `<img id="dinoLayer" src="${dinoBase}.png" data-base="${dinoBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:54px; right:4%; height:185px; filter:drop-shadow(0 10px 16px rgba(0,0,0,0.7));" />` : ''}
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.35) 100%);"></div>
+      ${flyerBase ? `<img id="flyLayer" src="${flyerBase}.png" data-base="${flyerBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; top:20px; left:60px; width:135px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));" />` : ''}
+      ${propBase ? `<img src="${propBase}.png" data-base="${propBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:18px; left:34%; width:130px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));" />` : ''}
+      <img id="heroLayer" src="${heroBase}.png" data-base="${heroBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:16px; left:8%; height:165px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />
+      ${villainBase ? `<img id="villainLayer" src="${villainBase}.png" data-base="${villainBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:16px; right:30%; height:160px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />` : ''}
+      ${dinoBase ? `<img id="dinoLayer" src="${dinoBase}.png" data-base="${dinoBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:14px; right:4%; height:195px; filter:drop-shadow(0 10px 16px rgba(0,0,0,0.7));" />` : ''}
       <canvas id="fxOverlay" width="660" height="320" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
-      <div style="position:absolute; bottom:10px; left:12px; right:12px; background:rgba(28,31,29,0.9); color:#f5f1e6; padding:9px 14px; border-radius:8px; font-size:0.95rem; font-weight:600; border-left:4px solid #239dab; text-align:left;">
-        <span style="color:#aab192; font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; display:block;">Guión en Español</span>
-        ${subText}
-      </div>
     </div>
   `;
 
   setTimeout(() => { const bg = document.getElementById('bgLayer'); if (bg) bg.style.transform = 'scale(1.12)'; }, 50);
   animateStageLayers(isVolc, isRun, isRobot);
 }
+
 
 function animateStageLayers(isVolcano, isRun, flipHero) {
   const canvas = document.getElementById('fxOverlay');
