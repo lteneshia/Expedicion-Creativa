@@ -96,26 +96,36 @@ async function createCustomScene() {
 
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
-  out.innerHTML = `<div style="color:#38bdf8;">⏳ Translating script into Spanish...</div>`;
+  out.innerHTML = `<div style="color:#239dab;">⏳ Translating script into Spanish...</div>`;
 
+  translatedSpanishScene = "";
   try {
-    const target = `https://translated.net{encodeURIComponent(text)}&langpair=en|es`;
-    const res = await fetch(`https://allorigins.win{encodeURIComponent(target)}`);
-    const wrapper = await res.json();
-    const parsed = JSON.parse(wrapper.contents);
-    translatedSpanishScene = parsed.responseData.translatedText || text;
-  } catch (e) {
-    translatedSpanishScene = text;
+    const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es`);
+    const data = await res.json();
+    if (data && data.responseData && data.responseData.translatedText) {
+      translatedSpanishScene = data.responseData.translatedText;
+    }
+  } catch (e) {}
+
+  if (!translatedSpanishScene || translatedSpanishScene.toLowerCase() === text.toLowerCase()) {
+    try {
+      const gRes = await fetch(`https://googleapis.com{encodeURIComponent(text)}`);
+      const gData = await gRes.json();
+      translatedSpanishScene = gData[0].map(part => part[0]).join('');
+    } catch (e2) {
+      translatedSpanishScene = text;
+    }
   }
 
   out.innerHTML = `
-    <div style="color:#38bdf8; font-weight:bold; margin-bottom:8px;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</div>
-    <div style="white-space:pre-wrap; line-height:1.6; font-size:1.05rem; color:#a7f3d0;">${translatedSpanishScene}</div>
-    <hr style="border-color:#334155; margin:12px 0;">
-    <div style="color:#94a3b8; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
+    <div style="color:#239dab; font-weight:bold; margin-bottom:8px;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</div>
+    <div style="white-space:pre-wrap; line-height:1.6; font-size:1.05rem; color:#f5f1e6;">${translatedSpanishScene}</div>
+    <hr style="border-color:#484631; margin:12px 0;">
+    <div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
   `;
   playAnimatedStage(text, translatedSpanishScene);
 }
+
 
 function readNotebook() { if (translatedSpanishScene) speak(translatedSpanishScene); }
 
