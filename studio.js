@@ -16,10 +16,11 @@ let translatedSpanishScene = "";
 
 function initStudio() {
   const savedDraft = localStorage.getItem('expedicion_draft') || "";
-  const chipsHtml = PROP_CHIPS.map(c => {
-    const word = c.split(' ');
-    return `<button type="button" class="btn btn-alt" style="padding:5px 10px; margin:3px; font-size:0.85rem;" onclick="insertWord('${word}')">${c}</button>`;
-  }).join('');
+ const chipsHtml = PROP_CHIPS.map(c => {
+  const word = c.split(' ').at(1);
+  return `<button type="button" class="btn btn-alt" style="padding:5px 10px; margin:3px; font-size:0.85rem;" onclick="insertWord('${word}')">${c}</button>`;
+}).join('');
+
 
   document.getElementById('studio').innerHTML = `
     <h2>🎬 Estudio de Guiones (Director's Studio)</h2>
