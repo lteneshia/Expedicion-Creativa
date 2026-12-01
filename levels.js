@@ -1,4 +1,5 @@
-const LEVELS = [
+window.LEVELS = [
+
   {
     id: 1, title: "Nivel 1: Primer Contacto (Essentials & Gear)", badge: "Explorador Novato",
     words: [
