@@ -132,48 +132,54 @@ async function createCustomScene() {
 
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
-  out.innerHTML = `<div style="color:#239dab;">⏳ Translating full story into Spanish...</div>`;
+  out.innerHTML = '<div style="color:#239dab;">⏳ Translating full story into Spanish...</div>';
 
   let liveEs = "";
-  const googleUrl = `https://googleapis.com{encodeURIComponent(text)}`;
+  const encoded = encodeURIComponent(text);
+  const googleApi = "https://googleapis.com" + encoded;
 
   // 1. Try direct MyMemory neural translation
   try {
-    const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es&de=excavacion.app@gmail.com`);
+    const res = await fetch("https://translated.net" + encoded + "&langpair=en|es&de=excavacion.app@gmail.com");
     const data = await res.json();
-    const t = data?.responseData?.translatedText;
-    if (t && !t.toUpperCase().includes("MYMEMORY") && t.toLowerCase() !== text.toLowerCase()) liveEs = t;
+    const t = data && data.responseData && data.responseData.translatedText;
+    if (t && !t.toUpperCase().includes("MYMEMORY") && t.toLowerCase() !== text.toLowerCase()) {
+      liveEs = t;
+    }
   } catch (e) {}
 
-  // 2. Try Google Neural Translate via open CORS relay (bypasses mobile/school blocks)
+  // 2. Try Google Neural Translate via open CORS relay
   if (!liveEs) {
     try {
-      const pRes = await fetch(`https://allorigins.win{encodeURIComponent(googleUrl)}`);
+      const pRes = await fetch("https://allorigins.win" + encodeURIComponent(googleApi));
       const gData = await pRes.json();
-      if (Array.isArray(gData?.at(0))) {
-        liveEs = gData.at(0).map(part => part.at(0)).join('');
+      if (Array.isArray(gData) && Array.isArray(gData.at(0))) {
+        liveEs = gData.at(0).map(function(part) { return part.at(0); }).join('');
       }
     } catch (e2) {}
   }
 
   translatedSpanishScene = liveEs || "";
-  const gTransUrl = `https://google.com{encodeURIComponent(text)}&op=translate`;
+  const gTransUrl = "https://google.com" + encoded + "&op=translate";
 
-  out.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</span>
-      <div>
-        ${liveEs ? `<button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Read Spanish</button>` : ''}
-        <a href="${gTransUrl}" target="_blank" class="btn btn-alt" style="margin:2px; text-decoration:none; display:inline-block;">🌐 Open in Google Translate</a>
-      </div>
-    </div>
-    ${liveEs
-      ? `<div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">${liveEs}</div>`
-      : `<div style="color:#fbbf24; font-size:0.95rem; line-height:1.5;">⚠️ Live auto-translation is blocked on this Wi-Fi/cellular connection. Tap <strong>🌐 Open in Google Translate</strong> above to see and hear the full Spanish translation!</div>`
-    }
-    <hr style="border-color:#484631; margin:12px 0;">
-    <div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
-  `;
+  let html = '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">';
+  html += '<span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</span><div>';
+  if (liveEs) {
+    html += '<button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Read Spanish</button>';
+  }
+  html += '<a href="' + gTransUrl + '" target="_blank" rel="noopener" class="btn btn-alt" style="margin:2px; text-decoration:none; display:inline-block;">🌐 Open in Google Translate</a>';
+  html += '</div></div>';
+
+  if (liveEs) {
+    html += '<div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">' + liveEs + '</div>';
+  } else {
+    html += '<div style="color:#fbbf24; font-size:0.95rem; line-height:1.5;">⚠️ Live auto-translation is blocked on this network. Tap <strong>🌐 Open in Google Translate</strong> above to see and hear the full Spanish translation!</div>';
+  }
+
+  html += '<hr style="border-color:#484631; margin:12px 0;">';
+  html += '<div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>' + text + '</div>';
+  out.innerHTML = html;
+
   playAnimatedStage(text, liveEs || text);
 }
 
