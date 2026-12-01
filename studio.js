@@ -89,6 +89,27 @@ function insertWord(w) {
   box.focus();
 }
 
+const OFFLINE_DICT = {
+  "the": "el", "a": "un", "in": "en", "and": "y", "says": "dice", "hello": "hola",
+  "paleontologist": "paleontólogo", "robot": "robot", "knight": "caballero", "skeleton": "esqueleto",
+  "dinosaur": "dinosaurio", "spinosaurus": "espinosaurio", "triceratops": "triceratops",
+  "pterodactyl": "pterodáctilo", "volcano": "volcán", "fiery": "ardiente", "lava": "lava",
+  "jungle": "selva", "forest": "bosque", "lab": "laboratorio", "laboratory": "laboratorio",
+  "night": "noche", "storm": "tormenta", "lightning": "relámpago", "tent": "tienda",
+  "fossil": "fósil", "bones": "huesos", "crystal": "cristal", "crystals": "cristales",
+  "ufo": "ovni", "spaceship": "nave espacial", "camera": "cámara", "photo": "foto",
+  "discovers": "descubre", "finds": "encuentra", "runs": "corre", "explores": "explora",
+  "giant": "gigante", "glowing": "brillante", "look": "mira", "at": "en", "this": "este"
+};
+
+function offlineTranslate(en) {
+  return en.replace(/\b[a-zA-Z]+\b/g, w => {
+    const rep = OFFLINE_DICT[w.toLowerCase()];
+    if (!rep) return w;
+    return w[0] === w[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+  });
+}
+
 async function createCustomScene() {
   const text = document.getElementById('notebookBox').value.trim();
   if (!text) return;
@@ -100,21 +121,24 @@ async function createCustomScene() {
 
   translatedSpanishScene = "";
   try {
-    const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es`);
-    const data = await res.json();
-    if (data && data.responseData && data.responseData.translatedText) {
-      translatedSpanishScene = data.responseData.translatedText;
+    const gRes = await fetch(`https://googleapis.com{encodeURIComponent(text)}`);
+    const gData = await gRes.json();
+    if (Array.isArray(gData) && Array.isArray(gData.at(0))) {
+      translatedSpanishScene = gData.at(0).map(part => part.at(0)).join('');
     }
   } catch (e) {}
 
   if (!translatedSpanishScene || translatedSpanishScene.toLowerCase() === text.toLowerCase()) {
     try {
-      const gRes = await fetch(`https://googleapis.com{encodeURIComponent(text)}`);
-      const gData = await gRes.json();
-      translatedSpanishScene = gData[0].map(part => part[0]).join('');
-    } catch (e2) {
-      translatedSpanishScene = text;
-    }
+      const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es`);
+      const data = await res.json();
+      const t = data && data.responseData && data.responseData.translatedText;
+      if (t && !t.includes("MYMEMORY WARNING")) translatedSpanishScene = t;
+    } catch (e2) {}
+  }
+
+  if (!translatedSpanishScene || translatedSpanishScene.toLowerCase() === text.toLowerCase()) {
+    translatedSpanishScene = offlineTranslate(text);
   }
 
   out.innerHTML = `
@@ -125,6 +149,7 @@ async function createCustomScene() {
   `;
   playAnimatedStage(text, translatedSpanishScene);
 }
+
 
 
 function readNotebook() { if (translatedSpanishScene) speak(translatedSpanishScene); }
