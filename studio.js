@@ -91,37 +91,31 @@ function insertWord(w) {
 }
 
 async function translateFullSentence(rawText) {
-  // Normalize casual English ("get chased" -> "gets chased") so translators conjugate cleanly
   const cleanEn = rawText
     .replace(/\bget chased\b/gi, "gets chased")
     .replace(/\bgot chased\b/gi, "was chased");
 
-  // 1. Primary: MyMemory Full-Sentence Neural Translator
+  // 1. Primary: Google Translate Free Endpoint (Full Sentences & Tenses)
+  try {
+    const gRes = await fetch(`https://googleapis.com{encodeURIComponent(cleanEn)}`);
+    const gData = await gRes.json();
+    if (Array.isArray(gData) && Array.isArray(gData.at(0))) {
+      const translated = gData.at(0).map(part => part.at(0)).join('');
+      if (translated && translated.trim()) return translated;
+    }
+  } catch (e) {}
+
+  // 2. Backup: MyMemory Full-Sentence Translator
   try {
     const res = await fetch(`https://translated.net{encodeURIComponent(cleanEn)}&langpair=en|es`);
     const data = await res.json();
     const t = data && data.responseData && data.responseData.translatedText;
     if (t && !t.includes("MYMEMORY WARNING") && t.toLowerCase() !== cleanEn.toLowerCase()) return t;
-  } catch (e) {}
-
-  // 2. Backup: Apertium Grammar-Based Translator (Preserves Tenses)
-  try {
-    const aRes = await fetch(`https://apertium.org|spa&q=${encodeURIComponent(cleanEn)}`);
-    const aData = await aRes.json();
-    if (aData && aData.responseData && aData.responseData.translatedText) {
-      return aData.responseData.translatedText;
-    }
   } catch (e2) {}
 
-  // 3. Backup: Lingva Translate
-  try {
-    const lRes = await fetch(`https://lingva.ml{encodeURIComponent(cleanEn)}`);
-    const lData = await lRes.json();
-    if (lData && lData.translation) return lData.translation;
-  } catch (e3) {}
-
-  return "⚠️ Connect to Wi-Fi or cellular data to translate full custom sentences into Spanish.";
+  return "⚠️ Translation temporarily unavailable—check your connection and tap Translate & Animate again.";
 }
+
 
 async function createCustomScene() {
   const text = document.getElementById('notebookBox').value.trim();
