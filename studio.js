@@ -90,25 +90,37 @@ function insertWord(w) {
   box.focus();
 }
 
-const OFFLINE_DICT = {
-  "the": "el", "a": "un", "in": "en", "and": "y", "says": "dice", "hello": "hola",
-  "paleontologist": "paleontólogo", "robot": "robot", "knight": "caballero", "skeleton": "esqueleto",
-  "dinosaur": "dinosaurio", "spinosaurus": "espinosaurio", "triceratops": "triceratops",
-  "pterodactyl": "pterodáctilo", "volcano": "volcán", "fiery": "ardiente", "lava": "lava",
-  "jungle": "selva", "forest": "bosque", "lab": "laboratorio", "laboratory": "laboratorio",
-  "night": "noche", "storm": "tormenta", "lightning": "relámpago", "tent": "tienda",
-  "fossil": "fósil", "bones": "huesos", "crystal": "cristal", "crystals": "cristales",
-  "ufo": "ovni", "spaceship": "nave espacial", "camera": "cámara", "photo": "foto",
-  "discovers": "descubre", "finds": "encuentra", "runs": "corre", "explores": "explora",
-  "giant": "gigante", "glowing": "brillante", "look": "mira", "at": "en", "this": "este"
-};
+async function translateFullSentence(rawText) {
+  // Normalize casual English ("get chased" -> "gets chased") so translators conjugate cleanly
+  const cleanEn = rawText
+    .replace(/\bget chased\b/gi, "gets chased")
+    .replace(/\bgot chased\b/gi, "was chased");
 
-function offlineTranslate(en) {
-  return en.replace(/\b[a-zA-Z]+\b/g, w => {
-    const rep = OFFLINE_DICT[w.toLowerCase()];
-    if (!rep) return w;
-    return w[0] === w[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
-  });
+  // 1. Primary: MyMemory Full-Sentence Neural Translator
+  try {
+    const res = await fetch(`https://translated.net{encodeURIComponent(cleanEn)}&langpair=en|es`);
+    const data = await res.json();
+    const t = data && data.responseData && data.responseData.translatedText;
+    if (t && !t.includes("MYMEMORY WARNING") && t.toLowerCase() !== cleanEn.toLowerCase()) return t;
+  } catch (e) {}
+
+  // 2. Backup: Apertium Grammar-Based Translator (Preserves Tenses)
+  try {
+    const aRes = await fetch(`https://apertium.org|spa&q=${encodeURIComponent(cleanEn)}`);
+    const aData = await aRes.json();
+    if (aData && aData.responseData && aData.responseData.translatedText) {
+      return aData.responseData.translatedText;
+    }
+  } catch (e2) {}
+
+  // 3. Backup: Lingva Translate
+  try {
+    const lRes = await fetch(`https://lingva.ml{encodeURIComponent(cleanEn)}`);
+    const lData = await lRes.json();
+    if (lData && lData.translation) return lData.translation;
+  } catch (e3) {}
+
+  return "⚠️ Connect to Wi-Fi or cellular data to translate full custom sentences into Spanish.";
 }
 
 async function createCustomScene() {
@@ -118,29 +130,9 @@ async function createCustomScene() {
 
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
-  out.innerHTML = `<div style="color:#239dab;">⏳ Translating script into Spanish...</div>`;
+  out.innerHTML = `<div style="color:#239dab;">⏳ Translating full story & verb tenses into Spanish...</div>`;
 
-  translatedSpanishScene = "";
-  try {
-    const gRes = await fetch(`https://googleapis.com{encodeURIComponent(text)}`);
-    const gData = await gRes.json();
-    if (Array.isArray(gData) && Array.isArray(gData.at(0))) {
-      translatedSpanishScene = gData.at(0).map(part => part.at(0)).join('');
-    }
-  } catch (e) {}
-
-  if (!translatedSpanishScene || translatedSpanishScene.toLowerCase() === text.toLowerCase()) {
-    try {
-      const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es`);
-      const data = await res.json();
-      const t = data && data.responseData && data.responseData.translatedText;
-      if (t && !t.includes("MYMEMORY WARNING")) translatedSpanishScene = t;
-    } catch (e2) {}
-  }
-
-  if (!translatedSpanishScene || translatedSpanishScene.toLowerCase() === text.toLowerCase()) {
-    translatedSpanishScene = offlineTranslate(text);
-  }
+  translatedSpanishScene = await translateFullSentence(text);
 
   out.innerHTML = `
     <div style="color:#239dab; font-weight:bold; margin-bottom:8px;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</div>
@@ -150,6 +142,7 @@ async function createCustomScene() {
   `;
   playAnimatedStage(text, translatedSpanishScene);
 }
+
 
 
 
