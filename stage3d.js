@@ -45,31 +45,31 @@ function smartFallbackImg(img) {
 function playAnimatedStage(enText, esText) {
   document.getElementById('movieStageWrap').style.display = 'block';
   const low = enText.toLowerCase();
-  const isVolc = low.includes('volcan') || low.includes('fire') || low.includes('fiery') || low.includes('lava');
-  const isRun = low.includes('run') || low.includes('chase');
+  const isVolc = /\b(volcan\w*|fire|fiery|lava|erupt\w*)\b/.test(low);
+  const isRun = /\b(run\w*|ran|chase\w*|chasing|escap\w*|flee\w*|fled|sprint\w*|rush\w*)\b/.test(low);
 
   const bgBase = isVolc ? SCENES.volcano :
-    low.includes('bone') || low.includes('fossil') || low.includes('dig') ? SCENES.fossil :
-    low.includes('lab') || low.includes('science') ? SCENES.lab :
-    low.includes('storm') || low.includes('lightning') ? SCENES.storm :
-    low.includes('night') || low.includes('camp') ? SCENES.night :
-    low.includes('dino') || low.includes('spino') ? SCENES.dino : SCENES.jungle;
+    /\b(bone\w*|fossil\w*|dig\w*|dug|excavat\w*|skull\w*)\b/.test(low) ? SCENES.fossil :
+    /\b(lab\w*|scien\w*|experimen\w*)\b/.test(low) ? SCENES.lab :
+    /\b(storm\w*|lightning|thunder\w*)\b/.test(low) ? SCENES.storm :
+    /\b(night\w*|camp\w*|tent\w*|moon\w*)\b/.test(low) ? SCENES.night :
+    /\b(dino\w*|spino\w*|rex\w*|raptor\w*|triceratops\w*)\b/.test(low) ? SCENES.dino : SCENES.jungle;
 
-  const isRobot = low.includes('robot');
+  const isRobot = /\b(robot\w*|cyborg\w*|android\w*)\b/.test(low);
   const heroBase = isRobot ? "char_robot" :
-    low.includes('knight') || low.includes('sword') ? "char_knight" : "char_paleontologist";
+    /\b(knight\w*|warrior\w*|sword\w*)\b/.test(low) ? "char_knight" : "char_paleontologist";
 
-  const villainBase = (low.includes('skeleton') || low.includes('zombie') || low.includes('monster')) ? "char_skeleton" : "";
+  const villainBase = /\b(skeleton\w*|zombie\w*|monster\w*|villain\w*)\b/.test(low) ? "char_skeleton" : "";
 
-  const dinoBase = low.includes('rex') || low.includes('raptor') ? "dino_trex" :
-    low.includes('triceratops') || low.includes('horn') ? "dino_triceratops" :
-    low.includes('spino') || low.includes('dino') ? "dino_spinosaurus" : "";
+  const dinoBase = /\b(rex\w*|raptor\w*|tyrannosaurus)\b/.test(low) ? "dino_trex" :
+    /\b(triceratops\w*|horn\w*|herbivore\w*)\b/.test(low) ? "dino_triceratops" :
+    /\b(spino\w*|dino\w*)\b/.test(low) ? "dino_spinosaurus" : "";
 
-  const flyerBase = (low.includes('pterodactyl') || low.includes('fly') || low.includes('dragon')) ? "dino_pterodactyl" :
-    (low.includes('ufo') || low.includes('spaceship') || low.includes('alien')) ? "prop_ufo" : "";
+  const flyerBase = /\b(pterodactyl\w*|pteranodon\w*|bird\w*|fly\w*|flew|flying|soar\w*|dragon\w*)\b/.test(low) ? "dino_pterodactyl" :
+    /\b(ufo\w*|spaceship\w*|alien\w*|portal\w*)\b/.test(low) ? "prop_ufo" : "";
 
-  const propBase = (low.includes('bone') || low.includes('fossil') || low.includes('dig')) ? "prop_bones" :
-    (low.includes('crystal') || low.includes('gem') || low.includes('treasure')) ? "prop_crystals" : "";
+  const propBase = /\b(bone\w*|fossil\w*|dig\w*|dug|skull\w*)\b/.test(low) ? "prop_bones" :
+    /\b(crystal\w*|gem\w*|treasure\w*|gold\w*)\b/.test(low) ? "prop_crystals" : "";
 
   const quoteMatch = esText.match(/["«“](.*?)["»”]/);
   const subText = quoteMatch ? quoteMatch.at(1) : esText.slice(0, 80);
