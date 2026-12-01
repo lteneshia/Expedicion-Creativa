@@ -1,13 +1,13 @@
 let fxAnimId = null;
 
 const REAL_BACKDROPS = {
-  volcano: "https://unsplash.com",
-  fossil: "https://unsplash.com",
-  dino: "https://unsplash.com",
-  lab: "https://unsplash.com",
-  night: "https://unsplash.com",
-  storm: "https://unsplash.com",
-  jungle: "https://unsplash.com"
+  volcano: "https://wikimedia.org",
+  fossil: "https://wikimedia.org",
+  dino: "https://wikimedia.org",
+  lab: "https://wikimedia.org",
+  night: "https://wikimedia.org",
+  storm: "https://wikimedia.org",
+  jungle: "https://wikimedia.org"
 };
 
 function playAnimatedStage(enText, esText) {
@@ -29,10 +29,11 @@ function playAnimatedStage(enText, esText) {
 
   const box = document.getElementById('canvas3dBox');
   box.innerHTML = `
-    <div style="position:relative; width:100%; max-width:660px; height:310px; overflow:hidden; border-radius:12px; border:2px solid #84764f; background:#1c1f1d; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+    <div id="stageFrame" style="position:relative; width:100%; max-width:660px; height:310px; overflow:hidden; border-radius:12px; border:2px solid #84764f; background:linear-gradient(135deg, #1c1f1d, #176564); box-shadow:0 10px 25px rgba(0,0,0,0.4);">
       <img id="realStagePhoto" src="${photoUrl}" alt="Cinematic Film Frame"
+        onerror="this.style.display='none'"
         style="width:100%; height:100%; object-fit:cover; transform:scale(1.0); transition:transform 14s ease-out; filter:contrast(1.06) saturate(1.1);" />
-      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(28,31,29,0.15) 0%, rgba(28,31,29,0.75) 100%);"></div>
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(28,31,29,0.12) 0%, rgba(28,31,29,0.75) 100%);"></div>
       <canvas id="fxOverlay" width="660" height="310" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
       <div style="position:absolute; bottom:12px; left:14px; right:14px; background:rgba(28,31,29,0.88); color:#f5f1e6; padding:10px 14px; border-radius:8px; font-size:0.95rem; font-weight:600; border-left:4px solid #239dab; text-align:left;">
         <span style="color:#aab192; font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:2px;">Guión en Español</span>
