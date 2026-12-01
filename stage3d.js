@@ -6,24 +6,28 @@ const SCENES = {
 };
 
 function makeTransparentCutout(imgEl) {
-  if (imgEl.dataset.cleaned) return;
+  if (imgEl.dataset.cleaned || !imgEl.naturalWidth) return;
   imgEl.dataset.cleaned = "true";
-  const c = document.createElement('canvas');
-  c.width = imgEl.naturalWidth;
-  c.height = imgEl.naturalHeight;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(imgEl, 0, 0);
-  const imgData = ctx.getImageData(0, 0, c.width, c.height);
-  const d = imgData.data;
+  try {
+    const scale = Math.min(1, 420 / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(imgEl.naturalWidth * scale);
+    c.height = Math.round(imgEl.naturalHeight * scale);
+    const ctx = c.getContext('2d');
+    ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+    const d = imgData.data;
 
-  for (let i = 0; i < d.length; i += 4) {
-    const minVal = Math.min(d[i], d[i + 1], d[i + 2]);
-    if (minVal > 240) d[i + 3] = 0;
-    else if (minVal > 218) d[i + 3] = Math.round(((240 - minVal) / 22) * 255);
-  }
-  ctx.putImageData(imgData, 0, 0);
-  imgEl.src = c.toDataURL('image/png');
+    for (let i = 0; i < d.length; i += 4) {
+      const minVal = Math.min(d[i], d[i + 1], d[i + 2]);
+      if (minVal > 240) d[i + 3] = 0;
+      else if (minVal > 218) d[i + 3] = Math.round(((240 - minVal) / 22) * 255);
+    }
+    ctx.putImageData(imgData, 0, 0);
+    imgEl.src = c.toDataURL('image/png');
+  } catch (e) {}
 }
+
 
 function smartFallbackImg(img) {
   const step = Number(img.dataset.step || 0);
