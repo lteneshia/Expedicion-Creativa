@@ -1,13 +1,14 @@
 let fxAnimId = null;
 
-const REAL_BACKDROPS = {
-  volcano: "https://wikimedia.org",
-  fossil: "https://wikimedia.org",
-  dino: "https://wikimedia.org",
-  lab: "https://wikimedia.org",
-  night: "https://wikimedia.org",
-  storm: "https://wikimedia.org",
-  jungle: "https://wikimedia.org"
+// Upload your generated scene images to GitHub with these exact filenames!
+const CUSTOM_SCENES = {
+  volcano: "scene_volcano.png",
+  fossil: "scene_fossil.png",
+  dino: "scene_dino.png",
+  lab: "scene_lab.png",
+  night: "scene_night.png",
+  storm: "scene_storm.png",
+  jungle: "scene_jungle.png"
 };
 
 function playAnimatedStage(enText, esText) {
@@ -15,13 +16,13 @@ function playAnimatedStage(enText, esText) {
   const low = enText.toLowerCase();
   const isVolc = low.includes('volcan') || low.includes('fire') || low.includes('fiery') || low.includes('lava');
 
-  const photoUrl = isVolc ? REAL_BACKDROPS.volcano :
-    low.includes('dino') || low.includes('rex') || low.includes('raptor') ? REAL_BACKDROPS.dino :
-    low.includes('bone') || low.includes('fossil') || low.includes('dig') ? REAL_BACKDROPS.fossil :
-    low.includes('lab') || low.includes('science') || low.includes('robot') ? REAL_BACKDROPS.lab :
-    low.includes('storm') || low.includes('lightning') ? REAL_BACKDROPS.storm :
-    low.includes('night') || low.includes('ufo') || low.includes('space') ? REAL_BACKDROPS.night :
-    REAL_BACKDROPS.jungle;
+  const sceneFile = isVolc ? CUSTOM_SCENES.volcano :
+    low.includes('dino') || low.includes('rex') || low.includes('raptor') || low.includes('spino') ? CUSTOM_SCENES.dino :
+    low.includes('bone') || low.includes('fossil') || low.includes('dig') ? CUSTOM_SCENES.fossil :
+    low.includes('lab') || low.includes('science') || low.includes('robot') ? CUSTOM_SCENES.lab :
+    low.includes('storm') || low.includes('lightning') ? CUSTOM_SCENES.storm :
+    low.includes('night') || low.includes('ufo') || low.includes('space') ? CUSTOM_SCENES.night :
+    CUSTOM_SCENES.jungle;
 
   const quoteMatch = esText.match(/["«“](.*?)["»”]/);
   const subText = quoteMatch ? quoteMatch.at(1) : esText.slice(0, 80);
@@ -29,11 +30,11 @@ function playAnimatedStage(enText, esText) {
 
   const box = document.getElementById('canvas3dBox');
   box.innerHTML = `
-    <div id="stageFrame" style="position:relative; width:100%; max-width:660px; height:310px; overflow:hidden; border-radius:12px; border:2px solid #84764f; background:linear-gradient(135deg, #1c1f1d, #176564); box-shadow:0 10px 25px rgba(0,0,0,0.4);">
-      <img id="realStagePhoto" src="${photoUrl}" alt="Cinematic Film Frame"
+    <div style="position:relative; width:100%; max-width:660px; height:310px; overflow:hidden; border-radius:12px; border:2px solid #84764f; background:linear-gradient(135deg, #1c1f1d 0%, #176564 100%); box-shadow:0 10px 25px rgba(0,0,0,0.45);">
+      <img id="realStagePhoto" src="${sceneFile}" alt="Movie Stage Scene"
         onerror="this.style.display='none'"
-        style="width:100%; height:100%; object-fit:cover; transform:scale(1.0); transition:transform 14s ease-out; filter:contrast(1.06) saturate(1.1);" />
-      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(28,31,29,0.12) 0%, rgba(28,31,29,0.75) 100%);"></div>
+        style="width:100%; height:100%; object-fit:cover; transform:scale(1.0); transition:transform 14s ease-out;" />
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(28,31,29,0.1) 0%, rgba(28,31,29,0.78) 100%);"></div>
       <canvas id="fxOverlay" width="660" height="310" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
       <div style="position:absolute; bottom:12px; left:14px; right:14px; background:rgba(28,31,29,0.88); color:#f5f1e6; padding:10px 14px; border-radius:8px; font-size:0.95rem; font-weight:600; border-left:4px solid #239dab; text-align:left;">
         <span style="color:#aab192; font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:2px;">Guión en Español</span>
@@ -44,7 +45,7 @@ function playAnimatedStage(enText, esText) {
 
   setTimeout(() => {
     const img = document.getElementById('realStagePhoto');
-    if (img) img.style.transform = 'scale(1.15) translate(-1.5%, -1%)';
+    if (img) img.style.transform = 'scale(1.14) translate(-1.5%, -1%)';
   }, 50);
 
   startMovieFX(isVolc);
