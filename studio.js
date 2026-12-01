@@ -16,11 +16,10 @@ let translatedSpanishScene = "";
 
 function initStudio() {
   const savedDraft = localStorage.getItem('expedicion_draft') || "";
- const chipsHtml = PROP_CHIPS.map(c => {
-  const word = c.split(' ').at(1);
-  return `<button type="button" class="btn btn-alt" style="padding:5px 10px; margin:3px; font-size:0.85rem;" onclick="insertWord('${word}')">${c}</button>`;
-}).join('');
-
+  const chipsHtml = PROP_CHIPS.map(c => {
+    const word = c.split(' ').at(1);
+    return `<button type="button" class="btn btn-alt" style="padding:5px 10px; margin:3px; font-size:0.85rem;" onclick="insertWord('${word}')">${c}</button>`;
+  }).join('');
 
   document.getElementById('studio').innerHTML = `
     <h2>🎬 Estudio de Guiones (Director's Studio)</h2>
@@ -35,46 +34,41 @@ function initStudio() {
 
     <div class="card" style="text-align:left;">
       <button class="btn btn-alt" style="width:100%; margin:0;" onclick="toggleCheatSheet()">📖 Tap to Show/Hide Prop & Cast Word Bank</button>
-      <div id="cheatSheetBox" style="display:none; margin-top:10px; padding-top:8px; border-top:1px solid #cbd5e1;">
+      <div id="cheatSheetBox" style="display:none; margin-top:10px; padding-top:8px; border-top:1px solid #84764f;">
         <div>${chipsHtml}</div>
       </div>
     </div>
 
     <div class="card" style="text-align:left;">
       <h3 style="margin-top:0;">2. Free-Write Script & Book Notebook</h3>
-      <textarea id="notebookBox" rows="5" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #94a3b8; font-family:inherit; font-size:1rem;" placeholder="Write your scene or add a template above...">${savedDraft}</textarea>
+      <textarea id="notebookBox" rows="5" placeholder="Write your scene or add a template above...">${savedDraft}</textarea>
       <div style="text-align:center; margin-top:10px;">
-                <button class="btn" onclick="createCustomScene()">🎥 Translate & Animate</button>
+        <button class="btn" onclick="createCustomScene()">🎥 Translate & Animate</button>
         <button class="btn btn-alt" onclick="readNotebook()">🔊 Read Spanish</button>
         <button class="btn btn-alt" onclick="saveSceneToLibrary()">💾 Save Scene</button>
         <button class="btn btn-alt" onclick="clearNotebook()">🗑️ Clear</button>
-
       </div>
     </div>
 
-    <div id="movieStageWrap" class="card" style="display:none; background:#0f172a; text-align:center;">
-      <div style="color:#fbbf24; font-weight:bold; margin-bottom:6px;">🎞️ ANIMATED MOVIE STAGE</div>
-      <div id="stageSubtitle" style="color:#38bdf8; font-weight:bold; margin-bottom:8px;"></div>
+    <div id="movieStageWrap" class="card" style="display:none; background:#1c1f1d; text-align:center;">
+      <div style="color:#aab192; font-weight:bold; margin-bottom:6px;">🎞️ ANIMATED MOVIE STAGE</div>
+      <div id="stageSubtitle" style="display:none;"></div>
       <div id="canvas3dBox" style="display:flex; justify-content:center;"></div>
     </div>
 
-    <div id="scriptOutput" class="card" style="display:none; background:#1e293b; color:#f8fafc; font-family:monospace; text-align:left;"></div>
+    <div id="scriptOutput" class="card" style="display:none; background:#1c1f1d; color:#f5f1e6; text-align:left;"></div>
 
     <div class="card" style="text-align:left;">
       <h3 style="margin-top:0;">📚 Saved Scenes & Chapters</h3>
-      <div id="savedScenesList" style="font-size:0.9rem; color:#475569;">No saved scenes yet.</div>
+      <div id="savedScenesList" style="font-size:0.9rem; color:#484631;">No saved scenes yet.</div>
     </div>
   `;
   renderSavedScenes();
 }
 
 function fillTemplate() {
-  const s = document.getElementById('selSetting').value;
-  const h = document.getElementById('selHero').value;
-  const a = document.getElementById('selAction').value;
-  const l = document.getElementById('selLine').value;
+  const line = `SCENE: In ${document.getElementById('selSetting').value}, ${document.getElementById('selHero').value} ${document.getElementById('selAction').value} and says "${document.getElementById('selLine').value}"`;
   const box = document.getElementById('notebookBox');
-  const line = `SCENE: In ${s}, ${h} ${a} and says "${l}"`;
   box.value = box.value ? box.value + "\n\n" + line : line;
   createCustomScene();
 }
@@ -90,48 +84,32 @@ function insertWord(w) {
   box.focus();
 }
 
-async function translateFullSentence(rawText) {
-  // Normalize casual English ("get chased" -> "gets chased") so the neural translator conjugates cleanly
-  const normalized = rawText
-    .replace(/\bget chased\b/gi, "gets chased")
-    .replace(/\bgot chased\b/gi, "was chased");
+async function translateSegment(seg) {
+  const q = encodeURIComponent(seg);
+  // 1. FreeTranslate Open CORS API
+  try {
+    const r1 = await fetch(`https://pythonanywhere.com{q}`);
+    const d1 = await r1.json();
+    if (d1 && d1['destination-text']) return d1['destination-text'];
+  } catch (e) {}
 
-  // Split into sentences so long multi-paragraph stories translate accurately without hitting character limits
-  const parts = normalized.match(/[^.!?\n]+[.!?\n]*/g) || [normalized];
-  const translatedParts = [];
+  // 2. MyMemory Neural API (with email param to unlock 50,000 chars/day quota)
+  try {
+    const r2 = await fetch(`https://translated.net{q}&langpair=en|es&de=excavacion.app@gmail.com`);
+    const d2 = await r2.json();
+    const t2 = d2?.responseData?.translatedText;
+    if (t2 && !t2.toUpperCase().includes("MYMEMORY") && t2.toLowerCase() !== seg.toLowerCase()) return t2;
+  } catch (e) {}
 
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (!trimmed) { translatedParts.push(part); continue; }
+  // 3. Google GTX Neural Endpoint
+  try {
+    const r3 = await fetch(`https://googleapis.com{q}`);
+    const d3 = await r3.json();
+    if (Array.isArray(d3?.at(0))) return d3.at(0).map(p => p.at(0)).join('');
+  } catch (e) {}
 
-    try {
-      const url = `https://translated.net{encodeURIComponent(trimmed)}&langpair=en|es`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const es = data?.responseData?.translatedText;
-
-      if (es && !es.toUpperCase().includes("MYMEMORY WARNING")) {
-        translatedParts.push(es);
-        continue;
-      }
-    } catch (e) {}
-
-    // Secondary free neural fallback (Lingva) if MyMemory is busy
-    try {
-      const lRes = await fetch(`https://thedaviddelta.com{encodeURIComponent(trimmed)}`);
-      const lData = await lRes.json();
-      if (lData?.translation) {
-        translatedParts.push(lData.translation);
-        continue;
-      }
-    } catch (e2) {}
-
-    translatedParts.push(trimmed);
-  }
-
-  return translatedParts.join(' ').replace(/\s+([.!?,])/g, '$1');
+  return null;
 }
-
 
 async function createCustomScene() {
   const text = document.getElementById('notebookBox').value.trim();
@@ -142,13 +120,27 @@ async function createCustomScene() {
   out.style.display = 'block';
   out.innerHTML = `<div style="color:#239dab;">⏳ Translating full story & verb tenses into Spanish...</div>`;
 
-  translatedSpanishScene = await translateFullSentence(text);
+  const cleanEn = text.replace(/\bget chased\b/gi, "gets chased").replace(/\bgot chased\b/gi, "was chased");
+  const parts = cleanEn.match(/[^.!?\n]+[.!?\n]*/g) || [cleanEn];
+  const results = [];
+  let anyFailed = false;
+
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) { results.push(part); continue; }
+    const es = await translateSegment(trimmed);
+    if (es) { results.push(es); }
+    else { results.push(trimmed); anyFailed = true; }
+  }
+
+  translatedSpanishScene = results.join(' ').replace(/\s+([.!?,])/g, '$1');
 
   out.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</span>
       <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Read Spanish Script</button>
     </div>
+    ${anyFailed ? `<div style="color:#fbbf24; font-size:0.82rem; margin-bottom:8px;">⚠️ Note: Your network blocked live translation for part of this text.</div>` : ''}
     <div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">${translatedSpanishScene}</div>
     <hr style="border-color:#484631; margin:12px 0;">
     <div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
@@ -156,16 +148,11 @@ async function createCustomScene() {
   playAnimatedStage(text, translatedSpanishScene);
 }
 
-
-
-
-
 function readNotebook() {
   if (!translatedSpanishScene) return;
   const cleanSpeech = translatedSpanishScene.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
   speak(cleanSpeech);
 }
-
 
 function saveSceneToLibrary() {
   const text = document.getElementById('notebookBox').value.trim();
@@ -181,7 +168,7 @@ function renderSavedScenes() {
   const el = document.getElementById('savedScenesList');
   if (!list.length) { el.innerHTML = "No saved scenes yet."; return; }
   el.innerHTML = list.map((item, idx) => `
-    <div style="padding:8px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+    <div style="padding:8px; border-bottom:1px solid #84764f; display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <span><strong>Scene ${list.length - idx}:</strong> ${item.text.slice(0, 52)}...</span>
       <button class="btn" style="padding:5px 10px; margin:0;" onclick="loadScene(${item.id})">▶️ Load</button>
     </div>
@@ -192,6 +179,7 @@ function loadScene(id) {
   const found = JSON.parse(localStorage.getItem('expedicion_library') || '[]').find(i => i.id === id);
   if (found) { document.getElementById('notebookBox').value = found.text; createCustomScene(); }
 }
+
 function clearNotebook() {
   document.getElementById('notebookBox').value = "";
   localStorage.removeItem('expedicion_draft');
