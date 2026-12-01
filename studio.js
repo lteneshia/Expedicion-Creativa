@@ -175,7 +175,8 @@ async function createCustomScene() {
   if (liveEs) {
     html += '<button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Read Spanish</button>';
   }
-  html += '<a href="' + gTransUrl + '" target="_blank" rel="noopener" class="btn btn-alt" style="margin:2px; text-decoration:none; display:inline-block;">🌐 Open in Google Translate</a>';
+html += '<button type="button" class="btn btn-alt" style="margin:2px;" onclick="openGoogleTranslate()">🌐 Open in Google Translate</button>';
+
   html += '</div></div>';
 
   if (liveEs) {
