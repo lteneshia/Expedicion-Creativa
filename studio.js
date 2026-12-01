@@ -91,29 +91,45 @@ function insertWord(w) {
 }
 
 async function translateFullSentence(rawText) {
-  const cleanEn = rawText
+  // Normalize casual English ("get chased" -> "gets chased") so the neural translator conjugates cleanly
+  const normalized = rawText
     .replace(/\bget chased\b/gi, "gets chased")
     .replace(/\bgot chased\b/gi, "was chased");
 
-  // 1. Primary: Google Translate Free Endpoint (Full Sentences & Tenses)
-  try {
-    const gRes = await fetch(`https://googleapis.com{encodeURIComponent(cleanEn)}`);
-    const gData = await gRes.json();
-    if (Array.isArray(gData) && Array.isArray(gData.at(0))) {
-      const translated = gData.at(0).map(part => part.at(0)).join('');
-      if (translated && translated.trim()) return translated;
-    }
-  } catch (e) {}
+  // Split into sentences so long multi-paragraph stories translate accurately without hitting character limits
+  const parts = normalized.match(/[^.!?\n]+[.!?\n]*/g) || [normalized];
+  const translatedParts = [];
 
-  // 2. Backup: MyMemory Full-Sentence Translator
-  try {
-    const res = await fetch(`https://translated.net{encodeURIComponent(cleanEn)}&langpair=en|es`);
-    const data = await res.json();
-    const t = data && data.responseData && data.responseData.translatedText;
-    if (t && !t.includes("MYMEMORY WARNING") && t.toLowerCase() !== cleanEn.toLowerCase()) return t;
-  } catch (e2) {}
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) { translatedParts.push(part); continue; }
 
-  return "⚠️ Translation temporarily unavailable—check your connection and tap Translate & Animate again.";
+    try {
+      const url = `https://translated.net{encodeURIComponent(trimmed)}&langpair=en|es`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const es = data?.responseData?.translatedText;
+
+      if (es && !es.toUpperCase().includes("MYMEMORY WARNING")) {
+        translatedParts.push(es);
+        continue;
+      }
+    } catch (e) {}
+
+    // Secondary free neural fallback (Lingva) if MyMemory is busy
+    try {
+      const lRes = await fetch(`https://thedaviddelta.com{encodeURIComponent(trimmed)}`);
+      const lData = await lRes.json();
+      if (lData?.translation) {
+        translatedParts.push(lData.translation);
+        continue;
+      }
+    } catch (e2) {}
+
+    translatedParts.push(trimmed);
+  }
+
+  return translatedParts.join(' ').replace(/\s+([.!?,])/g, '$1');
 }
 
 
