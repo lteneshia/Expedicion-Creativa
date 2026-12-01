@@ -57,8 +57,9 @@ function playAnimatedStage(enText, esText) {
 
   const isRobot = low.includes('robot');
   const heroBase = isRobot ? "char_robot" :
-    low.includes('knight') || low.includes('sword') ? "char_knight" :
-    low.includes('skeleton') || low.includes('zombie') ? "char_skeleton" : "char_paleontologist";
+    low.includes('knight') || low.includes('sword') ? "char_knight" : "char_paleontologist";
+
+  const villainBase = (low.includes('skeleton') || low.includes('zombie') || low.includes('monster')) ? "char_skeleton" : "";
 
   const dinoBase = low.includes('rex') || low.includes('raptor') ? "dino_trex" :
     low.includes('triceratops') || low.includes('horn') ? "dino_triceratops" :
@@ -80,9 +81,10 @@ function playAnimatedStage(enText, esText) {
       <img id="bgLayer" src="${bgBase}.png" data-base="${bgBase}" onerror="smartFallbackImg(this)" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 14s ease-out;" />
       <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.68) 100%);"></div>
       ${flyerBase ? `<img id="flyLayer" src="${flyerBase}.png" data-base="${flyerBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; top:22px; left:60px; width:135px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));" />` : ''}
-      ${propBase ? `<img src="${propBase}.png" data-base="${propBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:58px; left:36%; width:130px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));" />` : ''}
-      <img id="heroLayer" src="${heroBase}.png" data-base="${heroBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:56px; left:12%; height:155px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />
-      ${dinoBase ? `<img id="dinoLayer" src="${dinoBase}.png" data-base="${dinoBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:54px; right:8%; height:185px; filter:drop-shadow(0 10px 16px rgba(0,0,0,0.7));" />` : ''}
+      ${propBase ? `<img src="${propBase}.png" data-base="${propBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:58px; left:34%; width:125px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));" />` : ''}
+      <img id="heroLayer" src="${heroBase}.png" data-base="${heroBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:56px; left:8%; height:155px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />
+      ${villainBase ? `<img id="villainLayer" src="${villainBase}.png" data-base="${villainBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:56px; right:30%; height:150px; filter:drop-shadow(0 8px 12px rgba(0,0,0,0.65));" />` : ''}
+      ${dinoBase ? `<img id="dinoLayer" src="${dinoBase}.png" data-base="${dinoBase}" onload="makeTransparentCutout(this)" onerror="smartFallbackImg(this)" style="position:absolute; bottom:54px; right:4%; height:185px; filter:drop-shadow(0 10px 16px rgba(0,0,0,0.7));" />` : ''}
       <canvas id="fxOverlay" width="660" height="320" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
       <div style="position:absolute; bottom:10px; left:12px; right:12px; background:rgba(28,31,29,0.9); color:#f5f1e6; padding:9px 14px; border-radius:8px; font-size:0.95rem; font-weight:600; border-left:4px solid #239dab; text-align:left;">
         <span style="color:#aab192; font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; display:block;">Guión en Español</span>
@@ -109,9 +111,11 @@ function animateStageLayers(isVolcano, isRun, flipHero) {
   function loop(now) {
     const t = (now - t0) / 1000;
     const hero = document.getElementById('heroLayer');
+    const villain = document.getElementById('villainLayer');
     const dino = document.getElementById('dinoLayer');
     const fly = document.getElementById('flyLayer');
-    if (hero) hero.style.transform = `translate(${isRun ? Math.sin(t * 2.5) * 45 : 0}px, ${-Math.abs(Math.sin(t * 5)) * 5}px) scaleX(${flipHero ? -1 : 1})`;
+    if (hero) hero.style.transform = `translate(${isRun ? Math.sin(t * 2.5) * 40 : 0}px, ${-Math.abs(Math.sin(t * 5)) * 5}px) scaleX(${flipHero ? -1 : 1})`;
+    if (villain) villain.style.transform = `translate(${-Math.sin(t * 2) * 16}px, ${-Math.abs(Math.sin(t * 4)) * 4}px) scaleX(-1)`;
     if (dino) dino.style.transform = `translate(${-Math.sin(t * 1.6) * 18}px, ${-Math.abs(Math.sin(t * 3.5)) * 4}px)`;
     if (fly) fly.style.transform = `translate(${(t * 65) % 460}px, ${Math.sin(t * 4) * 12}px)`;
 
@@ -126,3 +130,4 @@ function animateStageLayers(isVolcano, isRun, flipHero) {
   }
   fxAnimId = requestAnimationFrame(loop);
 }
+
