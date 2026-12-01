@@ -187,3 +187,26 @@ h2, h3 { font-family: 'Cinzel', Georgia, serif; color: var(--obsidian); }
   border-left-color: var(--scarab);
   transform: translateX(3px);
 }
+
+/* Active Pressed Sub-Button Highlight */
+.btn.active-sub, .btn-alt.active-sub {
+  background: linear-gradient(180deg, #239dab 0%, #176564 100%) !important;
+  color: #ffffff !important;
+  border-color: #f5f1e6 !important;
+  box-shadow: 0 0 12px rgba(35, 157, 171, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+  transform: translateY(1px);
+}
+
+/* Subtle Ammonite Corner Watermark on Specimen Cards */
+.card::after {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  opacity: 0.14;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://w3.org cx='20' cy='20' r='17' fill='none' stroke='%23176564' stroke-width='2.5'/%3E%3Cpath d='M20,20 m0,-2 a2,2 0 1,0 2,2 a5,5 0 1,0 -5,5 a9,9 0 1,0 9,-9 a13,13 0 1,0 -13,13' fill='none' stroke='%2384764f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
