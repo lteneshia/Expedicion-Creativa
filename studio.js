@@ -135,13 +135,17 @@ async function createCustomScene() {
   translatedSpanishScene = await translateFullSentence(text);
 
   out.innerHTML = `
-    <div style="color:#239dab; font-weight:bold; margin-bottom:8px;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</div>
-    <div style="white-space:pre-wrap; line-height:1.6; font-size:1.05rem; color:#f5f1e6;">${translatedSpanishScene}</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</span>
+      <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Read Spanish Script</button>
+    </div>
+    <div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">${translatedSpanishScene}</div>
     <hr style="border-color:#484631; margin:12px 0;">
     <div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
   `;
   playAnimatedStage(text, translatedSpanishScene);
 }
+
 
 
 
