@@ -55,7 +55,7 @@ const EXTRA_VERB_CHARTS = [
       ["True Future (Nosotros): Escribiremos", "We will write — Nosotros crearemos una película."],
       ["True Future (Ellos): Ellos escribirán", "They will write — Ellos viajarán al espacio."]
     ]
-  }
+  },
     {
     title: "9. THE PERSONAL 'A' & 'A MI / A TU / AL / A LA'",
     rule: "Use 'a' before a person or pet receiving the action (Personal 'a'), or to mean 'to / at' a place. Never use Personal 'a' before objects!",
