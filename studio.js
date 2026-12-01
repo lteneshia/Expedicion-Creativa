@@ -153,7 +153,12 @@ async function createCustomScene() {
 
 
 
-function readNotebook() { if (translatedSpanishScene) speak(translatedSpanishScene); }
+function readNotebook() {
+  if (!translatedSpanishScene) return;
+  const cleanSpeech = translatedSpanishScene.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+  speak(cleanSpeech);
+}
+
 
 function saveSceneToLibrary() {
   const text = document.getElementById('notebookBox').value.trim();
