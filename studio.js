@@ -12,6 +12,44 @@ const PROP_CHIPS = [
   "💎 crystal", "🟢 slime", "🦴 fossil", "📸 camera", "🏃 run"
 ];
 
+const STORY_PHRASES = [
+  [/\bat the camp site\b/gi, "en el campamento"], [/\bat the campsite\b/gi, "en el campamento"],
+  [/\bin a stormy night\b/gi, "en una noche tormentosa"], [/\bon a stormy night\b/gi, "en una noche tormentosa"],
+  [/\blunch box\b/gi, "lonchera"], [/\bran away\b/gi, "huyó"], [/\brun away\b/gi, "huye"],
+  [/\bget chased by\b/gi, "es perseguido por"], [/\bgets chased by\b/gi, "es perseguido por"],
+  [/\bgot chased by\b/gi, "fue perseguido por"], [/\bwas chased by\b/gi, "fue perseguido por"],
+  [/\bjumped at\b/gi, "saltó hacia"], [/\bjumps at\b/gi, "salta hacia"],
+  [/\bthrew his\b/gi, "tiró su"], [/\bthrew her\b/gi, "tiró su"],
+  [/\bat the\b/gi, "al"], [/\bin the\b/gi, "en el"], [/\bto the\b/gi, "al"], [/\bfrom the\b/gi, "del"]
+];
+
+const STORY_WORDS = {
+  "the": "el", "a": "un", "an": "un", "in": "en", "on": "en", "at": "en", "and": "y", "or": "o",
+  "it": "este", "he": "él", "she": "ella", "they": "ellos", "we": "nosotros", "i": "yo", "you": "tú",
+  "his": "su", "her": "su", "my": "mi", "your": "tu", "their": "su", "with": "con", "from": "de", "by": "por",
+  "hyena": "hiena", "animal": "animal", "knight": "caballero", "paleontologist": "paleontólogo",
+  "robot": "robot", "skeleton": "esqueleto", "zombie": "zombi", "monster": "monstruo",
+  "dinosaur": "dinosaurio", "spinosaurus": "espinosaurio", "triceratops": "triceratops",
+  "pterodactyl": "pterodáctilo", "dragon": "dragón", "volcano": "volcán", "lava": "lava",
+  "jungle": "selva", "forest": "bosque", "lab": "laboratorio", "laboratory": "laboratorio",
+  "night": "noche", "storm": "tormenta", "stormy": "tormentosa", "lightning": "relámpago",
+  "tent": "tienda", "fossil": "fósil", "bones": "huesos", "crystal": "cristal", "crystals": "cristales",
+  "ufo": "ovni", "spaceship": "nave espacial", "camera": "cámara", "photo": "foto", "slime": "baba",
+  "jumped": "saltó", "jump": "salta", "threw": "tiró", "throw": "tira", "ran": "corrió", "runs": "corre",
+  "discovered": "descubrió", "discovers": "descubre", "found": "encontró", "finds": "encuentra",
+  "explored": "exploró", "explores": "explora", "saw": "vio", "sees": "ve", "looked": "miró",
+  "walked": "caminó", "flew": "voló", "ate": "comió", "went": "fue", "said": "dijo", "says": "dice",
+  "was": "estaba", "were": "estaban", "giant": "gigante", "huge": "enorme", "glowing": "brillante"
+};
+
+if (typeof VOCAB_CATEGORIES !== 'undefined') {
+  Object.values(VOCAB_CATEGORIES).forEach(list => list.forEach(item => {
+    const enK = item.en.split('/').at(0).replace(/^(the|to|a|an)\s+/i, '').trim().toLowerCase();
+    const esV = item.es.split('/').at(0).replace(/^(el|la|los|las)\s+/i, '').trim().toLowerCase();
+    if (enK && esV && !STORY_WORDS[enK]) STORY_WORDS[enK] = esV;
+  }));
+}
+
 let translatedSpanishScene = "";
 
 function initStudio() {
@@ -65,7 +103,6 @@ function initStudio() {
   `;
   renderSavedScenes();
 }
-
 function fillTemplate() {
   const line = `SCENE: In ${document.getElementById('selSetting').value}, ${document.getElementById('selHero').value} ${document.getElementById('selAction').value} and says "${document.getElementById('selLine').value}"`;
   const box = document.getElementById('notebookBox');
@@ -73,42 +110,19 @@ function fillTemplate() {
   createCustomScene();
 }
 
-function toggleCheatSheet() {
-  const box = document.getElementById('cheatSheetBox');
-  box.style.display = box.style.display === 'none' ? 'block' : 'none';
-}
+function toggleCheatSheet() { const b = document.getElementById('cheatSheetBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+function insertWord(w) { const b = document.getElementById('notebookBox'); b.value = b.value ? `${b.value.trim()} ${w} ` : `${w} `; b.focus(); }
 
-function insertWord(w) {
-  const box = document.getElementById('notebookBox');
-  box.value = box.value ? `${box.value.trim()} ${w} ` : `${w} `;
-  box.focus();
-}
-
-async function translateSegment(seg) {
-  const q = encodeURIComponent(seg);
-  // 1. FreeTranslate Open CORS API
-  try {
-    const r1 = await fetch(`https://pythonanywhere.com{q}`);
-    const d1 = await r1.json();
-    if (d1 && d1['destination-text']) return d1['destination-text'];
-  } catch (e) {}
-
-  // 2. MyMemory Neural API (with email param to unlock 50,000 chars/day quota)
-  try {
-    const r2 = await fetch(`https://translated.net{q}&langpair=en|es&de=excavacion.app@gmail.com`);
-    const d2 = await r2.json();
-    const t2 = d2?.responseData?.translatedText;
-    if (t2 && !t2.toUpperCase().includes("MYMEMORY") && t2.toLowerCase() !== seg.toLowerCase()) return t2;
-  } catch (e) {}
-
-  // 3. Google GTX Neural Endpoint
-  try {
-    const r3 = await fetch(`https://googleapis.com{q}`);
-    const d3 = await r3.json();
-    if (Array.isArray(d3?.at(0))) return d3.at(0).map(p => p.at(0)).join('');
-  } catch (e) {}
-
-  return null;
+function offlineStoryTranslate(rawText) {
+  let out = rawText.replace(/^SCENE:\s*/i, "ESCENA: ");
+  STORY_PHRASES.forEach(([rx, es]) => { out = out.replace(rx, es); });
+  out = out.replace(/\b[a-zA-Z]+\b/g, w => {
+    const rep = STORY_WORDS[w.toLowerCase()];
+    if (!rep) return w;
+    return w.at(0) === w.at(0).toUpperCase() ? rep.at(0).toUpperCase() + rep.slice(1) : rep;
+  });
+  return out.replace(/\bun\s+(hiena|lonchera|noche|selva|tormenta|tienda|cámara|foto|historia|escena)\b/gi, "una $1")
+            .replace(/\bel\s+(hiena|lonchera|noche|selva|tormenta|tienda|cámara|foto|historia|escena)\b/gi, "la $1");
 }
 
 async function createCustomScene() {
@@ -118,29 +132,27 @@ async function createCustomScene() {
 
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
-  out.innerHTML = `<div style="color:#239dab;">⏳ Translating full story & verb tenses into Spanish...</div>`;
+  out.innerHTML = `<div style="color:#239dab;">⏳ Translating script into Spanish...</div>`;
 
-  const cleanEn = text.replace(/\bget chased\b/gi, "gets chased").replace(/\bgot chased\b/gi, "was chased");
-  const parts = cleanEn.match(/[^.!?\n]+[.!?\n]*/g) || [cleanEn];
-  const results = [];
-  let anyFailed = false;
+  let liveEs = "";
+  try {
+    const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=en|es&de=excavacion.app@gmail.com`);
+    const data = await res.json();
+    const t = data?.responseData?.translatedText;
+    if (t && !t.toUpperCase().includes("MYMEMORY") && t.toLowerCase() !== text.toLowerCase()) liveEs = t;
+  } catch (e) {}
 
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (!trimmed) { results.push(part); continue; }
-    const es = await translateSegment(trimmed);
-    if (es) { results.push(es); }
-    else { results.push(trimmed); anyFailed = true; }
-  }
-
-  translatedSpanishScene = results.join(' ').replace(/\s+([.!?,])/g, '$1');
+  translatedSpanishScene = liveEs || offlineStoryTranslate(text);
+  const gTransUrl = `https://google.com{encodeURIComponent(text)}&op=translate`;
 
   out.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (SPANISH SCRIPT)</span>
-      <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Read Spanish Script</button>
+      <div>
+        <button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Read Spanish</button>
+        <a href="${gTransUrl}" target="_blank" class="btn btn-alt" style="margin:2px; text-decoration:none; display:inline-block;">🌐 Google Translate</a>
+      </div>
     </div>
-    ${anyFailed ? `<div style="color:#fbbf24; font-size:0.82rem; margin-bottom:8px;">⚠️ Note: Your network blocked live translation for part of this text.</div>` : ''}
     <div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">${translatedSpanishScene}</div>
     <hr style="border-color:#484631; margin:12px 0;">
     <div style="color:#aab192; font-size:0.85rem;"><strong>Original English:</strong><br>${text}</div>
@@ -150,8 +162,7 @@ async function createCustomScene() {
 
 function readNotebook() {
   if (!translatedSpanishScene) return;
-  const cleanSpeech = translatedSpanishScene.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
-  speak(cleanSpeech);
+  speak(translatedSpanishScene.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim());
 }
 
 function saveSceneToLibrary() {
