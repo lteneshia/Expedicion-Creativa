@@ -99,33 +99,27 @@ function renderStorySlots() {
   const box = document.getElementById('storySlotsBox');
 
   box.innerHTML = bp.slots.map((slot, sIdx) => {
-    const words = getWordsForCats(slot.cats);
+    const items = slot.type === 'action' ? STORY_ACTIONS : getWordsForCats(slot.cats);
     return `
       <div style="margin-bottom:8px;">
         <label style="font-size:0.82rem; font-weight:700; color:#176564;">Blank ${sIdx + 1}: ${slot.label}</label>
         <select id="slotPick_${sIdx}" class="choice-btn" style="margin-top:3px;">
-          ${words.map((w, wIdx) => `<option value="${wIdx}">${w.en}  —  (${w.es})</option>`).join('')}
+          ${items.map((w, wIdx) => slot.type === 'action'
+            ? `<option value="${wIdx}">to ${w.infEn}  —  (${w.infEs})</option>`
+            : `<option value="${wIdx}">${w.en}  —  (${w.es})</option>`
+          ).join('')}
         </select>
       </div>`;
   }).join('');
-}
-
-function randomizeStorySlots() {
-  const idx = Number(document.getElementById('storySelect').value || 0);
-  const bp = STORY_BLUEPRINTS.at(idx);
-  bp.slots.forEach((_, sIdx) => {
-    const sel = document.getElementById(`slotPick_${sIdx}`);
-    if (sel && sel.options.length) sel.selectedIndex = Math.floor(Math.random() * sel.options.length);
-  });
 }
 
 function buildMadLibStory() {
   const idx = Number(document.getElementById('storySelect').value || 0);
   const bp = STORY_BLUEPRINTS.at(idx);
   const chosen = bp.slots.map((slot, sIdx) => {
-    const words = getWordsForCats(slot.cats);
+    const items = slot.type === 'action' ? STORY_ACTIONS : getWordsForCats(slot.cats);
     const wIdx = Number(document.getElementById(`slotPick_${sIdx}`).value || 0);
-    return words.at(wIdx);
+    return items.at(wIdx);
   });
 
   const story = bp.build(chosen);
@@ -139,6 +133,7 @@ function buildMadLibStory() {
   displayBilingualResult(story.en, story.es);
   if (typeof playAnimatedStage === 'function') playAnimatedStage(story.en, story.es);
 }
+
 
 function displayBilingualResult(enText, esText) {
   const out = document.getElementById('scriptOutput');
