@@ -116,17 +116,19 @@ nav {
 
 nav button {
   flex: 1;
-  padding: 9px 4px;
+  padding: 9px 3px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   font-weight: 600;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  letter-spacing: -0.2px;
   white-space: nowrap;
   color: #c5cbb8;
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 
 
 nav button.active {
