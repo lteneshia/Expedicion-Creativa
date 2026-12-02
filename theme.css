@@ -1,4 +1,6 @@
+/* Replace line 1 with the real Google Fonts URL */
 @import url('https://googleapis.com');
+
 
 :root {
   --sage: #aab192;
@@ -197,7 +199,7 @@ h2, h3 { font-family: 'Cinzel', Georgia, serif; color: var(--obsidian); }
   transform: translateY(1px);
 }
 
-/* Subtle Ammonite Corner Watermark on Specimen Cards */
+/* Replace .card::after at the bottom of your CSS with this fixed SVG */
 .card::after {
   content: "";
   position: absolute;
