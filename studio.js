@@ -4,18 +4,26 @@ let spanishOnlyDropdowns = false;
 
 function getStoryPool(catList) {
   const pool = [];
-  catList.forEach(c => {
-    if (typeof VOCAB_CATEGORIES !== 'undefined' && VOCAB_CATEGORIES[c]) {
-      VOCAB_CATEGORIES[c].forEach(item => {
-        pool.push({
-          en: item.en.split('/').at(0).trim(),
-          es: item.es.split('/').at(0).trim().toLowerCase()
-        });
+  if (typeof VOCAB_CATEGORIES !== 'undefined') {
+    const allKeys = Object.keys(VOCAB_CATEGORIES);
+    catList.forEach(wanted => {
+      const cleanWords = wanted.replace(/[^\w\s]/g, '').toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      allKeys.forEach(realKey => {
+        const lowKey = realKey.toLowerCase();
+        if (cleanWords.some(kw => lowKey.includes(kw))) {
+          VOCAB_CATEGORIES[realKey].forEach(item => {
+            pool.push({
+              en: item.en.split('/').at(0).trim(),
+              es: item.es.split('/').at(0).trim().toLowerCase()
+            });
+          });
+        }
       });
-    }
-  });
+    });
+  }
   return pool.length ? pool : [{ en: "dinosaur", es: "dinosaurio" }];
 }
+
 
 function initStudio() {
   document.getElementById('studio').innerHTML = `
@@ -112,14 +120,23 @@ function translateAndAnimateInline() {
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
   out.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <span style="color:#239dab; font-weight:bold;">🎬 HISTORIA COMPLETA EN ESPAÑOL</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <span style="color:#239dab; font-weight:bold;">🎬 BILINGUAL COMPARISON (ENGLISH vs. ESPAÑOL)</span>
       <div>
-        <button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Listen to Story</button>
+        <button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Listen in Spanish</button>
         <button class="btn btn-alt" style="margin:2px;" onclick="saveSceneToLibrary()">💾 Save Story</button>
       </div>
     </div>
-    <div style="line-height:1.7; font-size:1.05rem; color:#f5f1e6;">${translatedSpanishScene.replace(/\n/g, '<br>')}</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+      <div style="background:rgba(245,241,230,0.08); border-left:4px solid #84764f; padding:12px; border-radius:8px; line-height:1.65; font-size:0.98rem; color:#e6dec8;">
+        <div style="color:#aab192; font-size:0.75rem; font-weight:700; text-transform:uppercase; margin-bottom:6px;">🇺🇸 English Story</div>
+        ${currentEnglishScene.replace(/\n/g, '<br>')}
+      </div>
+      <div style="background:rgba(35,157,171,0.12); border-left:4px solid #239dab; padding:12px; border-radius:8px; line-height:1.65; font-size:1.02rem; color:#f5f1e6;">
+        <div style="color:#239dab; font-size:0.75rem; font-weight:700; text-transform:uppercase; margin-bottom:6px;">🇪🇸 Historia en Español</div>
+        ${translatedSpanishScene.replace(/\n/g, '<br>')}
+      </div>
+    </div>
   `;
 
   if (typeof playAnimatedStage === 'function') {
@@ -163,11 +180,20 @@ function loadScene(id) {
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
   out.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <span style="color:#239dab; font-weight:bold;">🎬 ${found.title}</span>
-      <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Listen to Story</button>
+      <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Listen in Spanish</button>
     </div>
-    <div style="line-height:1.7; font-size:1.05rem; color:#f5f1e6;">${found.es.replace(/\n/g, '<br>')}</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+      <div style="background:rgba(245,241,230,0.08); border-left:4px solid #84764f; padding:12px; border-radius:8px; line-height:1.65; font-size:0.98rem; color:#e6dec8;">
+        <div style="color:#aab192; font-size:0.75rem; font-weight:700; text-transform:uppercase; margin-bottom:6px;">🇺🇸 English Story</div>
+        ${found.en.replace(/\n/g, '<br>')}
+      </div>
+      <div style="background:rgba(35,157,171,0.12); border-left:4px solid #239dab; padding:12px; border-radius:8px; line-height:1.65; font-size:1.02rem; color:#f5f1e6;">
+        <div style="color:#239dab; font-size:0.75rem; font-weight:700; text-transform:uppercase; margin-bottom:6px;">🇪🇸 Historia en Español</div>
+        ${found.es.replace(/\n/g, '<br>')}
+      </div>
+    </div>
   `;
   if (typeof playAnimatedStage === 'function') playAnimatedStage(found.en, found.es);
 }
