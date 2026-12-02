@@ -1,6 +1,8 @@
+const PACK4_STORIES = [
   {
     title: "24. The Knight & the T-Rex Cave (El Caballero y la Cueva del T-Rex — 11 Blanks)",
     slots: [
+
       { label: "1. Day", cats: ["📅 Days, Colors & Numbers"] },
       { label: "2. Time/Number", cats: ["📅 Days, Colors & Numbers"] },
       { label: "3. Adjective", cats: ["🎨 Descriptive Adjectives"] },
