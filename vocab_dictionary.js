@@ -83,7 +83,46 @@ const DICTIONARY_EXPANSION = {
     { es: "Siete", en: "Seven (7)" }, { es: "Doce", en: "Twelve (12)" },
     { es: "Veinticinco", en: "Twenty-five (25)" }, { es: "Cien", en: "One hundred (100)" },
     { es: "Mil", en: "One thousand (1,000)" }, { es: "Un millón", en: "One million (1,000,000)" }
+  ], 
+    ,
+  "🌦️ Weather & Sky": [
+    { es: "soleado", en: "sunny" }, { es: "tormentoso", en: "stormy" },
+    { es: "lluvioso", en: "rainy" }, { es: "ventoso", en: "windy" },
+    { es: "nublado", en: "cloudy" }, { es: "neblinoso", en: "foggy" },
+    { es: "helado", en: "freezing" }, { es: "caluroso", en: "hot" },
+    { es: "la lluvia", en: "rain" }, { es: "la nieve", en: "snow" },
+    { es: "el granizo", en: "hail" }, { es: "el relámpago", en: "lightning" }
+  ],
+  "🎨 Pure Colors": [
+    { es: "rojo", en: "red" }, { es: "azul", en: "blue" },
+    { es: "verde", en: "green" }, { es: "amarillo", en: "yellow" },
+    { es: "dorado", en: "gold" }, { es: "morado", en: "purple" },
+    { es: "anaranjado", en: "orange" }, { es: "plateado", en: "silver" },
+    { es: "negro", en: "black" }, { es: "blanco", en: "white" },
+    { es: "turquesa", en: "turquoise" }, { es: "esmeralda", en: "emerald" }
+  ],
+  "🌿 Plants, Liquids & Extras": [
+    { es: "helecho gigante", en: "giant fern" }, { es: "árbol prehistórico", en: "prehistoric tree" },
+    { es: "cactus espinoso", en: "spiky cactus" }, { es: "arbusto misterioso", en: "mysterious bush" },
+    { es: "agua mineral", en: "mineral water" }, { es: "jugo de naranja", en: "orange juice" },
+    { es: "café caliente", en: "hot coffee" }, { es: "limonada fría", en: "cold lemonade" },
+    { es: "un helicóptero", en: "a helicopter" }, { es: "un submarino", en: "a submarine" },
+    { es: "un robot gigante", en: "a giant robot" }, { es: "una nave espacial", en: "a spaceship" },
+    { es: "una espiral de amonita", en: "an ammonite spiral" }, { es: "una estrella", en: "a star" },
+    { es: "un triángulo", en: "a triangle" }, { es: "una huella de dinosaurio", en: "a dinosaur footprint" },
+    { es: "Jurásico (150 millones de años)", en: "Jurassic (150 million years ago)" },
+    { es: "Cretácico (66 millones de años)", en: "Cretaceous (66 million years ago)" },
+    { es: "Triásico (220 millones de años)", en: "Triassic (220 million years ago)" }
+  ],
+  "⚡ Infinitive Action Verbs": [
+    { es: "excavar", en: "dig" }, { es: "explorar", en: "explore" },
+    { es: "escribir", en: "write" }, { es: "tomar", en: "take" },
+    { es: "bailar", en: "dance" }, { es: "saltar", en: "jump" },
+    { es: "cantar", en: "sing" }, { es: "estudiar", en: "study" },
+    { es: "celebrar", en: "celebrate" }, { es: "correr", en: "run" },
+    { es: "observar", en: "observe" }, { es: "dibujar", en: "draw" }
   ]
+
 };
 
 if (typeof VOCAB_CATEGORIES !== 'undefined') {
