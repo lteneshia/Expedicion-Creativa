@@ -32,20 +32,19 @@
 
 
     <main>
-              <section id="lab" class="screen active">
+             <section id="lab" class="screen active">
         <div class="control-card">
           <select id="levelSelect" onchange="loadLevel()"></select>
           <div style="margin-top:6px; text-align:center;">
             <button class="btn active-sub" onclick="setMode('study')">📖 Study Cards</button>
             <button class="btn btn-alt" onclick="setMode('quiz')">🎯 Field Quiz</button>
-            <button class="btn btn-alt" onclick="startSpeedMatch()">⚡ Speed Match</button>
-            <button class="btn btn-alt" onclick="startFossilDig()">🦴 Fossil Dig</button>
-            <button class="btn btn-alt" onclick="startDinoSprint()">🦕 Dino Sprint</button>
-            <button class="btn btn-alt" onclick="startSonarEcho()">🎧 Sonar Echo</button>
           </div>
         </div>
         <div id="gameArea" class="card"></div>
       </section>
+
+      <section id="games" class="screen"></section>
+
 
 
 
@@ -78,6 +77,7 @@
   <script src="stories_pack4.js"></script>
   <script src="studio.js?v=10"></script>
   <script src="stage3d.js"></script>
+  <script src="games.js"></script>
   <script src="decor.js"></script>
 
 
@@ -115,22 +115,27 @@
       document.getElementById('xpBadge').innerText = `Research XP: ${stats.xp}`;
     }
 
-      function showTab(id, btn) {
+     function activateStageBox(sectionId, fallbackId) {
+      document.querySelectorAll('#gameArea').forEach(el => {
+        if (!el.closest(`#${sectionId}`)) el.id = el.dataset.homeId || 'idleStage';
+      });
+      const target = document.querySelector(`#${sectionId} #${fallbackId}`) || document.querySelector(`#${sectionId} #gameArea`);
+      if (target) target.id = 'gameArea';
+    }
+
+    function showTab(id, btn) {
+      if (typeof sprintTimer !== 'undefined' && sprintTimer) clearInterval(sprintTimer);
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
-      if (id === 'lab') {
-        const activeDrill = document.querySelector('#drills #gameArea');
-        if (activeDrill) activeDrill.id = 'drillStageBox';
-        const holder = document.getElementById('tempLabHolder');
-        if (holder) holder.id = 'gameArea';
-        render();
-      }
+      if (id === 'lab') { activateStageBox('lab', 'labStageBox'); render(); }
+      if (id === 'games' && typeof initGamesTab === 'function') initGamesTab();
       if (id === 'academia' && typeof initAcademia === 'function') initAcademia();
       if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
     }
+
 
 
     function speak(text) {
