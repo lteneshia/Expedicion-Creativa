@@ -45,39 +45,42 @@ function buildGroupedStoryOptions() {
 
 function initStudio() {
   document.getElementById('studio').innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <h2 style="margin:0; font-size:1.25rem; color:#176564;">🎬 Story Studio</h2>
-      <button class="btn btn-alt" style="margin:0; padding:6px 12px; font-size:0.78rem; border-radius:999px;" onclick="toggleDropdownHintMode()">
-        👁️ <span id="hintModeLabel">Spanish + English</span>
-      </button>
+    <div class="control-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h2 style="margin:0; font-size:1.3rem;">🎬 Story Studio</h2>
+        <button class="btn btn-alt" style="margin:0; padding:5px 12px; font-size:0.76rem;" onclick="toggleDropdownHintMode()">
+          👁️ <span id="hintModeLabel">Spanish + English</span>
+        </button>
+      </div>
+
+      <select id="storySelect" class="choice-btn" style="margin-bottom:8px;" onchange="renderInlineMadLib()">
+        ${buildGroupedStoryOptions()}
+      </select>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-alt" style="flex:1; margin:0;" onclick="randomizeInlineBlanks()">🎲 Auto-Fill Blanks</button>
+        <button class="btn" style="flex:1.4; margin:0;" onclick="translateAndAnimateInline()">🎥 Translate & Animate</button>
+      </div>
     </div>
 
-    <select id="storySelect" class="choice-btn" style="border-radius:12px; background:#fff; margin-bottom:10px;" onchange="renderInlineMadLib()">
-      ${buildGroupedStoryOptions()}
-    </select>
+    <div id="inlineStoryBox" style="background:#ffffff; border:1px solid rgba(166,138,86,0.38); border-top:3px solid #3b6e4c; border-radius:16px; padding:18px 16px; line-height:2.2; font-size:1rem; color:#232624; box-shadow:0 8px 22px rgba(24,27,25,0.05);"></div>
 
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-      <button class="btn btn-alt" style="flex:1; margin:0; border-radius:10px;" onclick="randomizeInlineBlanks()">🎲 Auto-Fill Blanks</button>
-      <button class="btn" style="flex:1.4; margin:0; border-radius:10px;" onclick="translateAndAnimateInline()">🎥 Translate & Animate</button>
-    </div>
-
-    <div id="inlineStoryBox" style="background:#ffffff; border:1px solid rgba(132,118,79,0.4); border-radius:14px; padding:18px 16px; line-height:2.25; font-size:1.02rem; color:#1c1f1d; box-shadow:0 4px 14px rgba(0,0,0,0.04);"></div>
-
-    <div id="movieStageWrap" style="display:none; margin-top:16px; text-align:center;">
+    <div id="movieStageWrap" style="display:none; margin-top:14px; text-align:center;">
       <div id="stageSubtitle" style="display:none;"></div>
       <div id="canvas3dBox" style="display:flex; justify-content:center;"></div>
     </div>
 
-    <div id="scriptOutput" style="display:none; margin-top:16px;"></div>
+    <div id="scriptOutput" style="display:none; margin-top:14px;"></div>
 
-    <details style="margin-top:18px; background:rgba(255,255,255,0.65); border:1px solid rgba(132,118,79,0.35); border-radius:12px; padding:10px 14px;">
-      <summary style="font-weight:700; color:#176564; cursor:pointer; font-size:0.92rem;">📚 Saved Bilingual Stories</summary>
-      <div id="savedScenesList" style="margin-top:8px; font-size:0.88rem; color:#484631;">No saved stories yet.</div>
+    <details class="control-card" style="margin-top:16px; margin-bottom:0;">
+      <summary style="font-weight:700; color:#176564; cursor:pointer; font-size:0.9rem;">📚 Saved Bilingual Stories</summary>
+      <div id="savedScenesList" style="margin-top:8px; font-size:0.86rem; color:#5c635e;">No saved stories yet.</div>
     </details>
   `;
   renderInlineMadLib();
   renderSavedScenes();
 }
+
 function toggleDropdownHintMode() {
   spanishOnlyDropdowns = !spanishOnlyDropdowns;
   document.getElementById('hintModeLabel').innerText = spanishOnlyDropdowns ? "Spanish Only" : "Spanish + English";
