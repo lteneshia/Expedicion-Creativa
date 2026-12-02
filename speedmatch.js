@@ -45,7 +45,7 @@ function pickMatchEn(btn) {
     if (typeof addXP === 'function') addXP(3);
     msg.style.color = '#15803d';
     msg.innerHTML = matchSolved === 5
-      ? `🎉 Round Complete! <button class="btn" onclick="startSpeedMatch()">🔄 Next 5 Words</button>`
+      ? `🎉 Round Complete! <button class="btn" onclick="startEndlessSpeedMatch()">🔄 Next 5 Words</button>`
       : `✅ Match! (${matchSolved}/5)`;
   } else {
     msg.style.color = '#dc2626';
