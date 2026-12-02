@@ -14,14 +14,17 @@ function initAcademia() {
   if (!acadDiv) return;
 
   acadDiv.innerHTML = `
-    <h2>📚 Academia de Español</h2>
-    <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
-      <button class="btn" onclick="showAcadView('flashcards')">🃏 Flashcards</button>
-      <button class="btn btn-alt" onclick="showAcadView('charts')">🔤 Alphabet & Numbers</button>
-      <button class="btn btn-alt" onclick="showAcadView('verbs')">📊 Verb Guide</button>
-      <button class="btn btn-alt" onclick="showAcadView('practice')">🎯 Grammar Drills</button>
-      <button class="btn btn-alt" onclick="showAcadView('addword')">➕ Add Words</button>
+    <div class="control-card">
+      <h2 style="margin:0 0 8px; text-align:center;">📚 Academia de Español</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
+        <button class="btn active-sub" onclick="showAcadView('flashcards')">🃏 Flashcards</button>
+        <button class="btn btn-alt" onclick="showAcadView('charts')">🔤 Alphabet & Numbers</button>
+        <button class="btn btn-alt" onclick="showAcadView('verbs')">📊 Verb Guide</button>
+        <button class="btn btn-alt" onclick="showAcadView('practice')">🎯 Grammar Drills</button>
+        <button class="btn btn-alt" onclick="showAcadView('addword')">➕ Add Words</button>
+      </div>
     </div>
+
 
     <div id="acadFlashView">
       <select id="acadCatSelect" class="choice-btn" onchange="changeAcadCat()">
