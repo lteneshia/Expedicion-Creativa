@@ -43,6 +43,9 @@ function pickMatchEn(btn) {
     matchSelectedEs = null;
     matchSolved++;
     if (typeof addXP === 'function') addXP(3);
+    if (matchSolved === 5 && typeof updateGameStreak === 'function') {
+      updateGameStreak(true);
+    }
     msg.style.color = '#15803d';
     msg.innerHTML = matchSolved === 5
       ? `🎉 Round Complete! <button class="btn" onclick="startEndlessSpeedMatch()">🔄 Next 5 Words</button>`
