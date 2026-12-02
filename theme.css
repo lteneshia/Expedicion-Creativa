@@ -116,16 +116,18 @@ nav {
 
 nav button {
   flex: 1;
-  padding: 9px 8px;
+  padding: 9px 4px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
   color: #c5cbb8;
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 
 nav button.active {
   background: linear-gradient(135deg, var(--abduction) 0%, var(--fern) 100%);
