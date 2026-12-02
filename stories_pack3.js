@@ -280,6 +280,60 @@ With a heart full of {14}, they decided to {15} following the trail of footprint
 Con el corazón lleno de {14}, decidió {15} siguiendo el rastro de pisadas junto al agua. Al dar la vuelta en una curva, vio {16} profundamente dormido justo encima de la huella más {17} de todas. Para moverlo sin asustarlo, le ofreció un poco de {18} y un sorbo de {19}. Luego usó yeso y {20} para hacer un molde perfecto de la huella. Regresó al campamento sintiéndose muy {21}, listo para {22}, llamar a sus amigos en {23} y {24} hasta las {25}.`
   },
  
+  {
+    title: "17. The Sunken Pirate Ship (El Barco Pirata Hundido — 18 Blanks)",
+    slots: [
+      { label: "1. Day", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "2. Time/Number", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "3. Career", cats: ["👩‍⚕️ Careers & Jobs"] },
+      { label: "4. Color", cats: ["🎨 Pure Colors"] },
+      { label: "5. Place", cats: ["🏙️ Outside & Places"] },
+      { label: "6. Weather", cats: ["🌦️ Weather & Sky"] },
+      { label: "7. Number", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "8. Adjective", cats: ["🎨 Descriptive Adjectives"] },
+      { label: "9. Body part", cats: ["🦴 Body Parts"] },
+      { label: "10. Color", cats: ["🎨 Pure Colors"] },
+      { label: "11. Emotion", cats: ["🎭 Emotions & Expressions"] },
+      { label: "12. Household object", cats: ["📦 Everyday Objects", "🏠 Home & Clothing"] },
+      { label: "13. Animal", cats: ["🦁 Wild Animals", "🐾 Pets & Animals"] },
+      { label: "14. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
+      { label: "15. Food", cats: ["🍔 Food & Meals"] },
+      { label: "16. Clothing", cats: ["👕 Clothing & Accessories"] },
+      { label: "17. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
+      { label: "18. Drink", cats: ["🌿 Plants, Liquids & Extras"] }
+    ],
+    enText: `On {0} at {1}, a {2} dove into a {3} ocean bay near {4} during {5} weather. Exploring an old shipwreck, they discovered {6} fossilized vertebrae from a {7} Mosasaurus with a giant {8} and {9} fins.
+With great {10}, they placed the bones inside {11}. Suddenly, a playful {12} swam up and tried to {13} their diving mask! After offering it a piece of {14}, the diver swam up, put on a dry {15}, and went to {16} while drinking {17}.`,
+    esText: `El {0} a las {1}, {2} buceó en una bahía del océano de color {3} cerca de {4} durante un clima {5}. Al explorar un barco hundido, descubrió {6} vértebras fosilizadas de un Mosasaurus {7} con {8} gigante y aletas de color {9}.
+Con gran {10}, guardó los huesos dentro de {11}. De repente, {12} juguetón se acercó nadando e intentó {13} su máscara de buceo. Después de ofrecerle un pedazo de {14}, el buzo subió, se puso {15} seco y fue a {16} mientras bebía {17}.`
+  },
+  {
+    title: "18. The Secret Mine Crystals (Los Cristales de la Mina Secreta — 18 Blanks)",
+    slots: [
+      { label: "1. Day", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "2. Career", cats: ["👩‍⚕️ Careers & Jobs"] },
+      { label: "3. Place", cats: ["🏙️ Outside & Places"] },
+      { label: "4. Time/Number", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "5. Color", cats: ["🎨 Pure Colors"] },
+      { label: "6. Number", cats: ["📅 Days, Colors & Numbers"] },
+      { label: "7. Adjective", cats: ["🎨 Descriptive Adjectives"] },
+      { label: "8. Body part", cats: ["🦴 Body Parts"] },
+      { label: "9. Color", cats: ["🎨 Pure Colors"] },
+      { label: "10. Emotion", cats: ["🎭 Emotions & Expressions"] },
+      { label: "11. Bathroom supply", cats: ["🛁 Bathroom & Hygiene"] },
+      { label: "12. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
+      { label: "13. Animal", cats: ["🦁 Wild Animals", "🐾 Pets & Animals"] },
+      { label: "14. Clothing", cats: ["👕 Clothing & Accessories"] },
+      { label: "15. Food", cats: ["🍔 Food & Meals"] },
+      { label: "16. Weather", cats: ["🌦️ Weather & Sky"] },
+      { label: "17. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
+      { label: "18. Drink", cats: ["🌿 Plants, Liquids & Extras"] }
+    ],
+    enText: `On {0}, a brave {1} entered an abandoned mine in {2} at {3}. Lighting a {4} lantern, they spotted {5} giant amber crystals beside a {6} Ankylosaurus tail with a heavy {7} and {8} armor.
+Feeling great {9}, they used {10} to polish the crystals and began to {11}. Just then, a tiny {12} crawled out of their {13} looking for {14}. Stepping outside into the {15} afternoon, the explorer decided to {16} and celebrate with cold {17}.`,
+    esText: `El {0}, {1} valiente entró en una mina abandonada en {2} a las {3}. Al encender una linterna de color {4}, vio {5} cristales de ámbar gigantes junto a la cola de un Ankylosaurus {6} con {7} pesado y armadura de color {8}.
+Sintiendo gran {9}, usó {10} para pulir los cristales y empezó a {11}. Justo entonces, {12} pequeño salió de su {13} buscando {14}. Al salir a la tarde {15}, el explorador decidió {16} y celebrar con {17} frío.`
+  },
 
   {
     title: "19. The Giant Pterosaur Cliff (El Acantilado del Pterosaurio Gigante — 18 Blanks)",
