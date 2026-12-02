@@ -19,6 +19,9 @@ function injectPaleoDecor() {
   });
 
   injectJurassicBackdrop();
+  injectHeaderTracks();
+
+
 }
 
 function injectJurassicBackdrop() {
@@ -73,6 +76,41 @@ function injectJurassicBackdrop() {
   container.prepend(layer);
 }
 
+function injectHeaderTracks() {
+  const header = document.querySelector('header');
+  if (!header || document.getElementById('headerTrackLayer')) return;
+  header.style.position = 'relative';
+  header.style.overflow = 'hidden';
+
+  // Ensure crest box & text stay cleanly above the header tracks
+  Array.from(header.children).forEach(el => {
+    el.style.position = 'relative';
+    el.style.zIndex = '1';
+  });
+
+  const layer = document.createElement('div');
+  layer.id = 'headerTrackLayer';
+  layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:0;';
+
+  const goldPrint = (x, y, scale, rot, flipX = 1) => `
+    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.22">
+      <path d="M-12 18 Q-20 -12 -6 -34 Q-13 -12 -8 18 Z" fill="#aab192" opacity="0.6"/>
+      <path d="M-8 16 C-12 8 -16 -4 -14 -14 C-12 -18 -8 -15 -6 -8 C-4 -18 -2 -25 0 -25 C2 -25 4 -18 6 -8 C8 -15 12 -18 14 -14 C16 -4 12 8 8 16 C4 21 -4 21 -8 16 Z" fill="#d8c7a3"/>
+      <path d="M-5.5 13 C-8.5 6 -11.5 -3 -10.5 -11 C-9.5 -13 -7 -10 -5.5 -4 C-3.5 -13 -1.5 -19 0 -19 C1.5 -19 3.5 -13 5.5 -4 C7 -10 9.5 -13 10.5 -11 C11.5 -3 8.5 6 5.5 13 C2.5 17 -2.5 17 -5.5 13 Z" fill="#84764f"/>
+      <circle cx="-15" cy="9" r="1.4" fill="#d8c7a3"/>
+      <circle cx="14" cy="-6" r="1.5" fill="#aab192"/>
+    </g>`;
+
+  layer.innerHTML = `
+    <svg viewBox="0 0 820 260" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%;">
+      ${goldPrint(22, 48, 0.72, -12, 1)}
+      ${goldPrint(44, 155, 0.88, 10, -1)}
+      ${goldPrint(778, 82, 0.84, -10, 1)}
+      ${goldPrint(798, 192, 0.70, 12, -1)}
+    </svg>
+  `;
+  header.prepend(layer);
+}
 
 
 // Automatically highlights any sub-tab button (.btn / .btn-alt) when clicked
