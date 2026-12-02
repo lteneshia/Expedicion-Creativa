@@ -279,76 +279,8 @@ With a heart full of {14}, they decided to {15} following the trail of footprint
     esText: `El {0} después de una tormenta {1}, {2} caminaba por la orilla de un río de color {3} en {4} a las {5}. Llevaba {6} favorita y sostenía {7} cuadernos y {8}. En el barro fresco, encontró {9} huellas {10} de un dinosaurio carnívoro con {11} gigante caminando hacia un {12} de color {13}.
 Con el corazón lleno de {14}, decidió {15} siguiendo el rastro de pisadas junto al agua. Al dar la vuelta en una curva, vio {16} profundamente dormido justo encima de la huella más {17} de todas. Para moverlo sin asustarlo, le ofreció un poco de {18} y un sorbo de {19}. Luego usó yeso y {20} para hacer un molde perfecto de la huella. Regresó al campamento sintiéndose muy {21}, listo para {22}, llamar a sus amigos en {23} y {24} hasta las {25}.`
   },
-  {
-    title: "15. Sauropod Ribs in the Canyon (Costillas de Saurópodo en el Cañón — 26 Blanks)",
-    slots: [
-      { label: "1. Day", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "2. Time/Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "3. Career", cats: ["👩‍⚕️ Careers & Jobs"] },
-      { label: "4. Color", cats: ["🎨 Pure Colors"] },
-      { label: "5. Place", cats: ["🏙️ Outside & Places"] },
-      { label: "6. Weather", cats: ["🌦️ Weather & Sky"] },
-      { label: "7. Clothing", cats: ["👕 Clothing & Accessories"] },
-      { label: "8. Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "9. Drink", cats: ["🌿 Plants, Liquids & Extras"] },
-      { label: "10. Household object", cats: ["📦 Everyday Objects", "🏠 Home & Clothing"] },
-      { label: "11. Adjective", cats: ["🎨 Descriptive Adjectives"] },
-      { label: "12. Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "13. Body part", cats: ["🦴 Body Parts"] },
-      { label: "14. Color", cats: ["🎨 Pure Colors"] },
-      { label: "15. Emotion", cats: ["🎭 Emotions & Expressions"] },
-      { label: "16. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "17. Bathroom supply", cats: ["🛁 Bathroom & Hygiene"] },
-      { label: "18. Animal", cats: ["🦁 Wild Animals", "🐾 Pets & Animals"] },
-      { label: "19. Plant/Tree", cats: ["🌿 Plants, Liquids & Extras"] },
-      { label: "20. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "21. Food", cats: ["🍔 Food & Meals"] },
-      { label: "22. Adjective", cats: ["🎨 Descriptive Adjectives"] },
-      { label: "23. Emotion", cats: ["🎭 Emotions & Expressions"] },
-      { label: "24. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "25. Place", cats: ["🏙️ Outside & Places"] },
-      { label: "26. Number", cats: ["📅 Days, Colors & Numbers"] }
-    ],
-    enText: `During an expedition on {0} at {1}, a {2} rappelled down to the bottom of a {3} canyon in {4}. Despite the {5} heat, they wore a sturdy {6} and carried {7} bottles of {8} plus {9} to measure the dirt layers. In a {10} rock wall, they discovered {11} giant ribs belonging to a sauropod with a huge {12} and a {13} tail.
-Feeling great {14}, they began to {15} the sand with a soft {16} so they wouldn't scratch the bones. Just then, a wild {17} ran past the canyon rim and knocked rocks down near a dry {18}. The team had to quickly {19} to shield the fossils using empty {20} boxes. Climbing back to the top, everyone was very {21}, full of {22}, and ready to {23} and celebrate in {24} for {25} days.`,
-    esText: `Durante una expedición el {0} a las {1}, {2} bajó haciendo rapel hasta el fondo de un cañón de color {3} en {4}. A pesar del calor {5}, usaba {6} resistente y llevaba {7} botellas de {8} más {9} para medir las capas de tierra. En una pared de roca {10}, descubrió {11} costillas gigantes de un saurópodo con {12} enorme y una cola de color {13}.
-Sintiendo gran {14}, empezaron a {15} la arena con {16} suave para no rayar los huesos. Justo entonces, {17} salvaje pasó corriendo por el borde del cañón e hizo caer rocas cerca de un {18} seco. El equipo tuvo que {19} rápidamente para proteger los fósiles usando cajas vacías de {20}. Al subir de nuevo a la cima, todos estaban muy {21}, llenos de {22}, y listos para {23} y celebrar en {24} durante {25} días.`
-  },
-  {
-    title: "16. Footprints by the River (Huellas Junto al Río — 26 Blanks)",
-    slots: [
-      { label: "1. Day", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "2. Weather", cats: ["🌦️ Weather & Sky"] },
-      { label: "3. Career", cats: ["👩‍⚕️ Careers & Jobs"] },
-      { label: "4. Color", cats: ["🎨 Pure Colors"] },
-      { label: "5. Place", cats: ["🏙️ Outside & Places"] },
-      { label: "6. Time/Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "7. Clothing", cats: ["👕 Clothing & Accessories"] },
-      { label: "8. Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "9. Household object", cats: ["📦 Everyday Objects", "🏠 Home & Clothing"] },
-      { label: "10. Number", cats: ["📅 Days, Colors & Numbers"] },
-      { label: "11. Adjective", cats: ["🎨 Descriptive Adjectives"] },
-      { label: "12. Body part", cats: ["🦴 Body Parts"] },
-      { label: "13. Plant/Tree", cats: ["🌿 Plants, Liquids & Extras"] },
-      { label: "14. Color", cats: ["🎨 Pure Colors"] },
-      { label: "15. Emotion", cats: ["🎭 Emotions & Expressions"] },
-      { label: "16. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "17. Animal", cats: ["🦁 Wild Animals", "🐾 Pets & Animals"] },
-      { label: "18. Adjective", cats: ["🎨 Descriptive Adjectives"] },
-      { label: "19. Food", cats: ["🍔 Food & Meals"] },
-      { label: "20. Drink", cats: ["🌿 Plants, Liquids & Extras"] },
-      { label: "21. Bathroom supply", cats: ["🛁 Bathroom & Hygiene"] },
-      { label: "22. Emotion", cats: ["🎭 Emotions & Expressions"] },
-      { label: "23. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "24. Place", cats: ["🏙️ Outside & Places"] },
-      { label: "25. Verb-inf", cats: ["⚡ Infinitive Action Verbs"] },
-      { label: "26. Time/Number", cats: ["📅 Days, Colors & Numbers"] }
-    ],
-    enText: `On {0} after a {1} storm, a {2} was walking along the bank of a {3} river in {4} at {5}. They were wearing their favorite {6} and holding {7} notebooks and {8}. In the fresh mud, they found {9} {10} tracks of a carnivorous dinosaur with a giant {11} walking toward a {13} {12}.
-With a heart full of {14}, they decided to {15} following the trail of footprints by the water. Rounding a bend, they saw a {16} fast asleep right on top of the most {17} footprint of all. To move it without scaring it, they offered it a bit of {18} and a sip of {19}. Then they used plaster and {20} to make a perfect cast of the print. They returned to camp feeling very {21}, ready to {22}, call their friends in {23}, and {24} until {25}.`,
-    esText: `El {0} después de una tormenta {1}, {2} caminaba por la orilla de un río de color {3} en {4} a las {5}. Llevaba {6} favorita y sostenía {7} cuadernos y {8}. En el barro fresco, encontró {9} huellas {10} de un dinosaurio carnívoro con {11} gigante caminando hacia un {12} de color {13}.
-Con el corazón lleno de {14}, decidió {15} siguiendo el rastro de pisadas junto al agua. Al dar la vuelta en una curva, vio {16} profundamente dormido justo encima de la huella más {17} de todas. Para moverlo sin asustarlo, le ofreció un poco de {18} y un sorbo de {19}. Luego usó yeso y {20} para hacer un molde perfecto de la huella. Regresó al campamento sintiéndose muy {21}, listo para {22}, llamar a sus amigos en {23} y {24} hasta las {25}.`
-  },
+ 
+
   {
     title: "19. The Giant Pterosaur Cliff (El Acantilado del Pterosaurio Gigante — 18 Blanks)",
     slots: [
