@@ -8,44 +8,26 @@ let acadCat = Object.keys(VOCAB_CATEGORIES).at(0);
 let acadCardIdx = 0;
 let acadFlipped = false;
 
+const SAVED_CUSTOM_WORDS = JSON.parse(localStorage.getItem('expedicion_custom_vocab') || '{}');
+Object.keys(SAVED_CUSTOM_WORDS).forEach(cat => {
+  if (!VOCAB_CATEGORIES[cat]) VOCAB_CATEGORIES[cat] = [];
+  VOCAB_CATEGORIES[cat].push(...SAVED_CUSTOM_WORDS[cat]);
+});
+
 function initAcademia() {
-  const catNames = Object.keys(VOCAB_CATEGORIES);
   const acadDiv = document.getElementById('academia');
   if (!acadDiv) return;
 
   acadDiv.innerHTML = `
     <div class="control-card">
-      <h2 style="margin:0 0 8px; text-align:center;">📚 The Codex</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
-        <button class="btn active-sub" onclick="showAcadView('flashcards')">🃏 Flashcards</button>
-        <button class="btn btn-alt" onclick="showAcadView('charts')">🔤 Alphabet & Numbers</button>
+      <h2 style="margin:0 0 8px; text-align:center;">📚 The Codex · Reference & Grammar</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+        <button class="btn active-sub" onclick="showAcadView('charts')">🔤 Alphabet & Numbers</button>
         <button class="btn btn-alt" onclick="showAcadView('verbs')">📊 Verb Guide</button>
-        <button class="btn btn-alt" onclick="showAcadView('addword')">➕ Add Words</button>
       </div>
     </div>
 
-    <div id="acadFlashView">
-      <div class="control-card" style="padding:10px 14px;">
-        <select id="acadCatSelect" class="choice-btn" style="margin:0;" onchange="changeAcadCat()">
-          ${catNames.map(c => `<option value="${c}" ${c === acadCat ? 'selected' : ''}>${c} (${VOCAB_CATEGORIES[c].length} words)</option>`).join('')}
-        </select>
-      </div>
-
-      <div id="acadCardBox" class="card" style="cursor:pointer;" onclick="flipAcadCard()"></div>
-
-      <div style="text-align:center; margin-top:10px;">
-        <button class="btn btn-alt" onclick="moveAcadCard(-1)">⬅️ Prev</button>
-        <button class="btn btn-alt" onclick="flipAcadCard()">🔄 Flip Card</button>
-        <button class="btn" onclick="moveAcadCard(1)">Next ➡️</button>
-      </div>
-
-      <details class="control-card" style="margin-top:14px; text-align:left;" open>
-        <summary style="font-weight:700; color:#176564; cursor:pointer; font-size:0.9rem;">📋 Category Specimen Index</summary>
-        <div id="acadFullList" style="margin-top:8px; max-height:210px; overflow-y:auto;"></div>
-      </details>
-    </div>
-
-    <div id="acadChartsView" style="display:none;"></div>
+    <div id="acadChartsView"></div>
 
     <div id="acadVerbView" style="display:none; text-align:left;">
       ${VERB_CHARTS.map(v => `
@@ -63,26 +45,16 @@ function initAcademia() {
           </table>
         </div>`).join('')}
     </div>
-
-    <div id="acadAddView" style="display:none; text-align:left;">
-      <div class="card" style="text-align:left;">
-        <h3 style="margin-top:0; color:#176564;">➕ Add New Codex Specimen</h3>
-        <select id="newWordCat" class="choice-btn">
-          ${catNames.map(c => `<option value="${c}">${c}</option>`).join('')}
-          <option value="NEW">✨ Create a Brand New Category...</option>
-        </select>
-        <input id="customCatName" type="text" class="choice-btn" placeholder="New category name (optional, e.g., 🎶 Music)" />
-        <input id="newEsWord" type="text" class="choice-btn" placeholder="Spanish Word (e.g., La guitarra)" />
-        <input id="newEnWord" type="text" class="choice-btn" placeholder="English Meaning (e.g., The guitar)" />
-        <div style="text-align:center; margin-top:8px;">
-          <button class="btn" onclick="saveNewCustomWord()">💾 Save to Codex</button>
-        </div>
-        <div id="addWordMsg" style="margin-top:8px; font-weight:bold; color:#3b6e4c; text-align:center;"></div>
-      </div>
-    </div>
   `;
-  renderAcadFlashcard();
+  if (typeof renderChartsLab === 'function') renderChartsLab();
 }
+
+function showAcadView(view) {
+  document.getElementById('acadChartsView').style.display = view === 'charts' ? 'block' : 'none';
+  document.getElementById('acadVerbView').style.display = view === 'verbs' ? 'block' : 'none';
+  if (view === 'charts' && typeof renderChartsLab === 'function') renderChartsLab();
+}
+
 function initDrills() {
   const drillsDiv = document.getElementById('drills');
   if (!drillsDiv) return;
