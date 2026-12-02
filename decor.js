@@ -61,16 +61,7 @@ function injectJurassicBackdrop() {
   container.prepend(layer);
 }
 
-function injectHeaderFoliage() {
-  const header = document.querySelector('header');
-  if (!header || document.getElementById('headerFoliageLayer')) return;
-  header.style.position = 'relative';
-  header.style.overflow = 'hidden';
 
-  Array.from(header.children).forEach(el => {
-    el.style.position = 'relative';
-    el.style.zIndex = '2';
-  });
 
   // Tone-on-tone filled botanical silhouettes (no outlines) for a luxury museum wallpaper look
   const botanicalSilhouettes = `
