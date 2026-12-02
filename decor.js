@@ -51,18 +51,19 @@ function injectJurassicBackdrop() {
     </g>`;
 
   let tracks = '';
-  const sizes = [0.68, 0.92, 0.76, 0.98, 0.72, 0.86];
-  for (let i = 0; i < 10; i++) {
-    const y = 265 + i * 135;
+  const sizes = [0.68, 0.94, 0.78, 0.98, 0.72, 0.88];
+  for (let i = 0; i < 6; i++) {
+    const y = 285 + i * 245;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
-    // Left margin: alternating 2-foot stride (left step + right step beside it)
-    tracks += watercolorTrack(18, y, s1, -12, 1);
-    tracks += watercolorTrack(34, y + 62, s2, 10, -1);
-    // Right margin: alternating 2-foot stride (left step + right step beside it)
-    tracks += watercolorTrack(786, y + 25, s2, -10, 1);
-    tracks += watercolorTrack(802, y + 88, s1, 12, -1);
+    // Left margin: natural spaced 2-foot walking stride
+    tracks += watercolorTrack(17, y, s1, -11, 1);
+    tracks += watercolorTrack(35, y + 115, s2, 9, -1);
+    // Right margin: natural spaced 2-foot walking stride (offset so sides feel organic)
+    tracks += watercolorTrack(785, y + 55, s2, -9, 1);
+    tracks += watercolorTrack(803, y + 170, s1, 11, -1);
   }
+
 
   layer.innerHTML = `
     <svg viewBox="0 0 820 1650" preserveAspectRatio="xMidYMin slice" style="width:100%; height:100%;">
