@@ -3,7 +3,7 @@ function injectPaleoDecor() {
   if (crestHost) {
     crestHost.innerHTML = `
       <img src="crest.png" alt="Excavación Lingüística Crest"
-        style="width:100%; max-width:420px; height:auto; border-radius:12px; border:2px solid #84764f; box-shadow:0 8px 22px rgba(0,0,0,0.65); margin-bottom:6px;" />
+        style="width:100%; max-width:420px; height:auto; border-radius:12px; border:2px solid #84764f; box-shadow:0 8px 22px rgba(0,0,0,0.65); margin-bottom:6px; position:relative; z-index:2;" />
     `;
   }
 
@@ -20,7 +20,6 @@ function injectPaleoDecor() {
   });
 
   injectJurassicBackdrop();
-
 }
 
 function injectJurassicBackdrop() {
@@ -60,40 +59,6 @@ function injectJurassicBackdrop() {
   layer.innerHTML = `<svg viewBox="0 0 820 1850" preserveAspectRatio="xMidYMin slice" style="width:100%; height:100%;">${tracks}</svg>`;
   container.prepend(layer);
 }
-
-
-
-  // Tone-on-tone filled botanical silhouettes (no outlines) for a luxury museum wallpaper look
-  const botanicalSilhouettes = `
-    <g>
-      <!-- Back Layer: Large Broad Cycad Palm Frond Silhouette (Deep Tonal Teal) -->
-      <path d="M-12 275 Q22 165 98 85 Q65 135 28 195 Q68 158 112 128 Q75 168 35 215 Q76 188 118 168 Q78 202 38 238 Q78 220 115 208 Q68 238 18 275 Z" fill="#103f3e" opacity="0.58"/>
-      <path d="M-18 250 Q8 160 55 95 Q38 140 16 185 Q42 148 75 118 Q48 160 22 205 Q52 175 86 152 Q52 188 20 228 Z" fill="#286965" opacity="0.42"/>
-
-      <!-- Mid Layer: Authentic Fan-Shaped Ginkgo Leaf Silhouettes (Wavy Fan Edge, Not Hearts) -->
-      <g transform="translate(46, 56) rotate(-22)" fill="#317873" opacity="0.46">
-        <path d="M-1.5 34 L-1 14 L1 14 L1.5 34 Z"/>
-        <path d="M0 15 C-18 12 -32 0 -34 -14 C-27 -17 -21 -14 -16 -17 C-11 -20 -6 -16 -2 -18 L-0.8 -6 L0.8 -6 L2 -18 C6 -16 11 -20 16 -17 C21 -14 27 -17 34 -14 C32 0 18 12 0 15 Z"/>
-      </g>
-      <g transform="translate(88, 108) rotate(16) scale(0.75)" fill="#124746" opacity="0.55">
-        <path d="M-1.5 34 L-1 14 L1 14 L1.5 34 Z"/>
-        <path d="M0 15 C-18 12 -32 0 -34 -14 C-27 -17 -21 -14 -16 -17 C-11 -20 -6 -16 -2 -18 L-0.8 -6 L0.8 -6 L2 -18 C6 -16 11 -20 16 -17 C21 -14 27 -17 34 -14 C32 0 18 12 0 15 Z"/>
-      </g>
-
-      <!-- Front Layer: Solid Tapered Fiddlehead Fern Crozier Silhouette -->
-      <path d="M6 175 C10 130 22 92 46 90 C64 88 74 104 68 120 C62 134 46 136 40 124 C36 115 43 106 51 109 C55 111 55 117 50 118 C48 118 47 115 49 114 C46 112 43 116 45 120 C48 126 57 125 60 117 C63 107 56 98 45 99 C29 101 21 134 18 175 Z" fill="#8fa893" opacity="0.28"/>
-    </g>`;
-
-  const layer = document.createElement('div');
-  layer.id = 'headerFoliageLayer';
-  layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:1;';
-  layer.innerHTML = `
-    <svg width="160" height="280" viewBox="0 0 160 280" style="position:absolute; left:0; top:0; height:100%;">${botanicalSilhouettes}</svg>
-    <svg width="160" height="280" viewBox="0 0 160 280" style="position:absolute; right:0; top:0; height:100%; transform:scaleX(-1);">${botanicalSilhouettes}</svg>
-  `;
-  header.prepend(layer);
-}
-
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('.btn, .btn-alt');
