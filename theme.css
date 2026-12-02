@@ -271,3 +271,21 @@ h3 {
   border-color: var(--fern);
   box-shadow: 0 0 0 3px rgba(59, 110, 76, 0.12);
 }
+header, main {
+  position: relative;
+  z-index: 1;
+}
+
+.screen {
+  display: none;
+  padding: 18px 46px 26px;
+}
+
+@media (max-width: 560px) {
+  .screen { padding: 14px 28px 22px; }
+}
+
+.card, .control-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+}
