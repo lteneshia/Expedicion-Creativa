@@ -53,12 +53,15 @@ body {
 
 /* Header Preserved Exactly as Loved */
 header {
-  background: linear-gradient(165deg, var(--obsidian) 0%, #26281e 55%, var(--abduction) 100%);
+  background:
+    linear-gradient(165deg, rgba(24, 27, 25, 0.35) 0%, rgba(38, 40, 30, 0.25) 55%, rgba(23, 101, 100, 0.35) 100%),
+    url('header_foliage.png') center / cover no-repeat;
   color: var(--parchment);
   padding: 20px 16px 18px;
   text-align: center;
   border-bottom: 3px solid var(--gold);
 }
+
 
 header h1 {
   font-family: 'Cinzel', Georgia, serif;
