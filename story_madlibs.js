@@ -64,7 +64,7 @@ Justo cuando iban a celebrar, el cielo se puso {28} y empezó a caer {29}. El su
 <h4>El Regreso Triunfal</h4>
 Al final del {36}, regresaron al museo en {37}. Para celebrar el éxito histórico, todo el equipo fue a {38} y comer {39} hasta la medianoche.`
   }, 
-    ,
+    
   {
     title: "2. The Haunted Museum Night Shift (El Turno de Noche en el Museo)",
     slots: [
