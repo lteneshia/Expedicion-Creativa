@@ -21,7 +21,6 @@ function injectPaleoDecor() {
   });
 
   injectJurassicBackdrop();
-  injectHeaderTracks();
 
 
 }
@@ -57,8 +56,8 @@ function injectJurassicBackdrop() {
 
   let tracks = '';
   const sizes = [0.68, 0.94, 0.78, 0.98, 0.72, 0.88];
-  for (let i = 0; i < 6; i++) {
-    const y = 285 + i * 245;
+  for (let i = 0; i < 8; i++) {
+    const y = 25 + i * 245;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
     // Left margin: natural spaced 2-foot walking stride
