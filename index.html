@@ -44,6 +44,8 @@
 
 
       <section id="academia" class="screen"></section>
+      <section id="drills" class="screen"></section>
+
       <section id="studio" class="screen"></section>
 
       <section id="trophies" class="screen">
@@ -107,21 +109,23 @@
       document.getElementById('xpBadge').innerText = `Research XP: ${stats.xp}`;
     }
 
-    function showTab(id, btn) {
+      function showTab(id, btn) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
       if (id === 'lab') {
-        const activeDrill = document.querySelector('#acadPracticeView #gameArea');
-        if (activeDrill) activeDrill.id = 'acadPracticeBox';
+        const activeDrill = document.querySelector('#drills #gameArea');
+        if (activeDrill) activeDrill.id = 'drillStageBox';
         const holder = document.getElementById('tempLabHolder');
         if (holder) holder.id = 'gameArea';
         render();
       }
       if (id === 'academia' && typeof initAcademia === 'function') initAcademia();
+      if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
     }
+
 
     function speak(text) {
       if (!('speechSynthesis' in window)) return;
