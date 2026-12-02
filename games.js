@@ -1,3 +1,45 @@
+function initGamesTab() {
+  const gamesDiv = document.getElementById('games');
+  if (!gamesDiv) return;
+  gamesDiv.innerHTML = `
+    <div class="control-card">
+      <h2 style="margin:0 0 8px; text-align:center;">🕹️ Dino Games</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
+        <button class="btn active-sub" onclick="launchGame(startFossilDig)">🦴 Fossil Dig</button>
+        <button class="btn btn-alt" onclick="launchGame(startDinoSprint)">🦕 Dino Sprint</button>
+        <button class="btn btn-alt" onclick="launchGame(startSonarEcho)">🎧 Sonar Echo</button>
+        <button class="btn btn-alt" onclick="launchGame(startEndlessSpeedMatch)">⚡ Speed Match</button>
+      </div>
+    </div>
+    <div id="gamesStageBox" data-home-id="gamesStageBox" class="card"></div>
+  `;
+  launchGame(startFossilDig);
+}
+
+function launchGame(fn) {
+  if (typeof sprintTimer !== 'undefined' && sprintTimer) clearInterval(sprintTimer);
+  activateStageBox('games', 'gamesStageBox');
+  fn();
+}
+
+function startEndlessSpeedMatch() {
+  matchSelectedEs = null;
+  matchSolved = 0;
+  const sample = pickRandomVocab(5);
+  const leftCol = [...sample].sort(() => Math.random() - 0.5);
+  const rightCol = [...sample].sort(() => Math.random() - 0.5);
+
+  document.getElementById('gameArea').innerHTML = `
+    <span style="background:#eef4ef; color:#3b6e4c; padding:3px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">⚡ Endless Speed Match · All Categories</span>
+    <p style="font-size:0.85rem; color:#5c635e; margin:8px 0;">Tap a Spanish word on the left to hear it, then tap its English match:</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+      <div>${leftCol.map(w => `<button class="choice-btn match-es" data-en="${w.en.replace(/"/g, '&quot;')}" onclick="pickMatchEs(this, '${w.es.replace(/'/g, "\\'")}')">🔊 ${w.es}</button>`).join('')}</div>
+      <div>${rightCol.map(w => `<button class="choice-btn match-en" data-en="${w.en.replace(/"/g, '&quot;')}" onclick="pickMatchEn(this)">${w.en}</button>`).join('')}</div>
+    </div>
+    <div id="matchMsg" style="margin-top:10px; font-weight:700;"></div>
+  `;
+}
+
 function getMasterVocabPool() {
   const pool = [];
   if (typeof VOCAB_CATEGORIES !== 'undefined') {
