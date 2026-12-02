@@ -84,7 +84,6 @@ const DICTIONARY_EXPANSION = {
     { es: "Veinticinco", en: "Twenty-five (25)" }, { es: "Cien", en: "One hundred (100)" },
     { es: "Mil", en: "One thousand (1,000)" }, { es: "Un millón", en: "One million (1,000,000)" }
   ], 
-    ,
   "🌦️ Weather & Sky": [
     { es: "soleado", en: "sunny" }, { es: "tormentoso", en: "stormy" },
     { es: "lluvioso", en: "rainy" }, { es: "ventoso", en: "windy" },
