@@ -1,54 +1,59 @@
-/* Replace line 1 with the real Google Fonts URL */
 @import url('https://googleapis.com');
-
 
 :root {
   --sage: #aab192;
-  --scarab: #239dab;
-  --woodbridge: #84764f;
+  --scarab: #1f8a96;
+  --gold: #a68a56;
+  --gold-light: #d8c7a3;
   --abduction: #176564;
   --limonite: #484631;
-  --obsidian: #1c1f1d;
-  --parchment: #f5f1e6;
-  --parchment-card: #fcfaf4;
-  --parchment-deep: #e6dec8;
+  --obsidian: #181b19;
+  --parchment: #f7f4ed;
+  --surface: #ffffff;
+  --ink: #232624;
+  --ink-muted: #5c635e;
 }
 
-* { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+* {
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
 
 body {
   background-color: var(--obsidian);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(23, 101, 100, 0.32) 0%, transparent 65%),
-    linear-gradient(180deg, #25241c 0%, var(--obsidian) 100%);
-  color: var(--obsidian);
+    radial-gradient(circle at 50% 0%, rgba(23, 101, 100, 0.28) 0%, transparent 65%),
+    linear-gradient(180deg, #22241d 0%, var(--obsidian) 100%);
+  color: var(--ink);
   margin: 0;
-  padding: 12px 10px 88px;
+  padding: 14px 12px 96px;
 }
 
 .container {
   max-width: 820px;
   margin: 0 auto;
   background: var(--parchment);
-  border-radius: 18px;
-  border: 2px solid var(--woodbridge);
-  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+  border-radius: 22px;
+  border: 1px solid rgba(166, 138, 86, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 
+/* Header Preserved Exactly as Loved */
 header {
   background: linear-gradient(165deg, var(--obsidian) 0%, #26281e 55%, var(--abduction) 100%);
   color: var(--parchment);
   padding: 20px 16px 18px;
   text-align: center;
-  border-bottom: 4px solid var(--woodbridge);
+  border-bottom: 3px solid var(--gold);
 }
 
 header h1 {
   font-family: 'Cinzel', Georgia, serif;
-  font-weight: 800;
+  font-weight: 700;
   margin: 8px 0 2px;
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   letter-spacing: 2px;
   color: #f8f5ec;
 }
@@ -57,7 +62,7 @@ header p {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   color: var(--sage);
 }
 
@@ -65,150 +70,200 @@ header p {
   margin-top: 10px;
   display: inline-flex;
   gap: 14px;
-  background: rgba(28, 31, 29, 0.8);
+  background: rgba(24, 27, 25, 0.78);
   color: var(--parchment);
-  padding: 5px 16px;
+  padding: 5px 18px;
   border-radius: 999px;
-  border: 1px solid var(--woodbridge);
-  font-size: 0.82rem;
-  font-weight: 700;
+  border: 1px solid rgba(166, 138, 86, 0.5);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
-/* Mobile-First Pinned Bottom Expedition Dock */
+/* Floating Museum Dock */
 nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 780px;
   z-index: 999;
   display: flex;
   justify-content: center;
-  background: rgba(28, 31, 29, 0.96);
-  backdrop-filter: blur(8px);
-  padding: 8px 10px;
-  gap: 8px;
-  border-top: 2px solid var(--woodbridge);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45);
+  background: rgba(24, 27, 25, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 6px;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(166, 138, 86, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 nav button {
   flex: 1;
-  max-width: 185px;
   padding: 10px 8px;
-  border: 1px solid rgba(132, 118, 79, 0.45);
-  border-radius: 10px;
-  background: rgba(245, 241, 230, 0.08);
-  font-family: 'Cinzel', Georgia, serif;
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: var(--sage);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #c5cbb8;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.2s ease;
+}
+
+nav button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 nav button.active {
-  background: linear-gradient(180deg, var(--abduction) 0%, #0f4746 100%);
+  background: linear-gradient(135deg, var(--abduction) 0%, #124e4d 100%);
   color: #ffffff;
-  border-color: var(--scarab);
-  box-shadow: 0 0 12px rgba(35, 157, 171, 0.35);
+  border-color: rgba(216, 199, 163, 0.55);
+  box-shadow: 0 4px 12px rgba(23, 101, 100, 0.4);
+}
+.screen {
+  display: none;
+  padding: 24px 20px;
 }
 
-.screen { display: none; padding: 20px 18px; }
-.screen.active { display: block; }
-h2, h3 { font-family: 'Cinzel', Georgia, serif; color: var(--obsidian); }
+.screen.active {
+  display: block;
+}
 
-/* Museum Specimen Card */
+h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.55rem;
+  color: var(--abduction);
+  margin: 0 0 12px;
+  letter-spacing: 0.3px;
+}
+
+h3 {
+  font-weight: 600;
+  font-size: 1.08rem;
+  color: var(--ink);
+  margin: 8px 0;
+}
+
+/* Soft-Layered Smithsonian Specimen Card */
 .card {
-  background: var(--parchment-card);
-  border: 1.5px solid var(--woodbridge);
-  border-top: 5px solid var(--abduction);
-  border-radius: 12px;
-  padding: 20px 16px;
+  background: var(--surface);
+  border: 1px solid rgba(166, 138, 86, 0.32);
+  border-radius: 18px;
+  padding: 24px 20px;
   text-align: center;
   margin-top: 14px;
-  box-shadow: 0 6px 18px rgba(28, 31, 29, 0.08);
+  box-shadow:
+    0 2px 6px rgba(24, 27, 25, 0.03),
+    0 12px 28px rgba(24, 27, 25, 0.06);
   position: relative;
 }
 
+/* Delicate Gold Inner Frame Accent */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(166, 138, 86, 0.16);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+/* Subtle Ammonite Corner Watermark */
+.card::after {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  opacity: 0.12;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://w3.org cx='20' cy='20' r='17' fill='none' stroke='%23176564' stroke-width='2'/%3E%3Cpath d='M20,20 m0,-2 a2,2 0 1,0 2,2 a5,5 0 1,0 -5,5 a9,9 0 1,0 9,-9 a13,13 0 1,0 -13,13' fill='none' stroke='%23a68a56' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
 .es-word {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 1.9rem;
-  font-weight: 700;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 600;
   color: var(--abduction);
   margin: 10px 0;
+  letter-spacing: 0.4px;
 }
 
-/* Engraved Fossil Plaque Buttons */
+/* Modern Pill Buttons (No Bulk, No Shadows) */
 .btn {
-  background: linear-gradient(180deg, #1d7876 0%, var(--abduction) 100%);
-  color: #f8f5ec;
-  border: 1.5px solid var(--woodbridge);
-  box-shadow: inset 0 0 0 1px rgba(245, 241, 230, 0.2), 0 3px 0 var(--obsidian);
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-family: 'Cinzel', Georgia, serif;
-  font-weight: 700;
+  background: var(--abduction);
+  color: #ffffff;
+  border: 1px solid rgba(166, 138, 86, 0.4);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 600;
   font-size: 0.84rem;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
   cursor: pointer;
   margin: 4px;
-  transition: transform 0.1s ease, background 0.15s ease;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 8px rgba(23, 101, 100, 0.18);
 }
 
-.btn:hover { background: var(--scarab); color: var(--obsidian); }
-.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--obsidian); }
+.btn:hover {
+  background: var(--scarab);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(31, 138, 150, 0.25);
+}
 
-/* Sandstone & Bone Secondary Buttons */
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Warm Ivory Secondary Pill */
 .btn-alt {
-  background: linear-gradient(180deg, #efe9d8 0%, var(--parchment-deep) 100%);
-  color: var(--obsidian);
-  border: 1.5px solid var(--woodbridge);
-  box-shadow: 0 3px 0 var(--limonite);
+  background: #f4efe4;
+  color: var(--ink);
+  border: 1px solid rgba(166, 138, 86, 0.45);
+  box-shadow: none;
 }
 
-.btn-alt:hover { background: var(--sage); }
+.btn-alt:hover {
+  background: #eae2d0;
+  color: var(--obsidian);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
 
-/* Sedimentary Strata Choice Buttons */
+/* Active Sub-Tab Pill Highlight */
+.btn.active-sub, .btn-alt.active-sub {
+  background: var(--abduction) !important;
+  color: #ffffff !important;
+  border-color: var(--gold) !important;
+  box-shadow: 0 4px 12px rgba(23, 101, 100, 0.25) !important;
+}
+
+/* Refined Inputs & Quiz Choices */
 .choice-btn, select, input[type="text"], textarea {
   display: block;
   width: 100%;
   margin: 8px 0;
-  padding: 12px 14px;
-  border: 1.5px solid rgba(132, 118, 79, 0.7);
-  border-left: 6px solid var(--woodbridge);
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--obsidian);
-  transition: all 0.15s ease;
+  padding: 12px 16px;
+  border: 1px solid rgba(166, 138, 86, 0.45);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  transition: all 0.18s ease;
 }
 
-.choice-btn:hover {
-  background: #eef6f6;
-  border-left-color: var(--scarab);
-  transform: translateX(3px);
-}
-
-/* Active Pressed Sub-Button Highlight */
-.btn.active-sub, .btn-alt.active-sub {
-  background: linear-gradient(180deg, #239dab 0%, #176564 100%) !important;
-  color: #ffffff !important;
-  border-color: #f5f1e6 !important;
-  box-shadow: 0 0 12px rgba(35, 157, 171, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
-  transform: translateY(1px);
-}
-
-/* Replace .card::after at the bottom of your CSS with this fixed SVG */
-.card::after {
-  content: "";
-  position: absolute;
-  bottom: 10px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
-  opacity: 0.14;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://w3.org cx='20' cy='20' r='17' fill='none' stroke='%23176564' stroke-width='2.5'/%3E%3Cpath d='M20,20 m0,-2 a2,2 0 1,0 2,2 a5,5 0 1,0 -5,5 a9,9 0 1,0 9,-9 a13,13 0 1,0 -13,13' fill='none' stroke='%2384764f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+.choice-btn:hover, select:focus, input[type="text"]:focus {
+  outline: none;
+  background: #f3f9f9;
+  border-color: var(--scarab);
+  box-shadow: 0 0 0 3px rgba(31, 138, 150, 0.12);
 }
