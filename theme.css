@@ -271,10 +271,16 @@ h3 {
   border-color: var(--fern);
   box-shadow: 0 0 0 3px rgba(59, 110, 76, 0.12);
 }
-header, main {
+main {
   position: relative;
   z-index: 1;
 }
+
+header > * {
+  position: relative;
+  z-index: 1;
+}
+
 
 .screen {
   display: none;
