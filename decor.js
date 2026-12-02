@@ -35,7 +35,7 @@ function injectJurassicBackdrop() {
 
   // Layered watercolor dinosaur track inspired by your field-guide & fossil photos
   const watercolorTrack = (x, y, scale, rot, flipX = 1) => `
-    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.42">
+    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.32">
       <!-- Sweeping Jurassic Grass Blades Behind Print -->
       <path d="M-12 18 Q-20 -12 -6 -34 Q-13 -12 -8 18 Z" fill="#5e8263" opacity="0.7"/>
       <path d="M10 14 Q22 -14 14 -32 Q16 -12 7 14 Z" fill="#7a9c78" opacity="0.65"/>
