@@ -28,15 +28,18 @@
     </nav>
 
     <main>
-      <section id="lab" class="screen active">
-        <select id="levelSelect" onchange="loadLevel()"></select>
-        <div style="margin:8px 0;">
-          <button class="btn active-sub" onclick="setMode('study')">📖 Study Cards</button>
-          <button class="btn btn-alt" onclick="setMode('quiz')">🎯 Field Quiz</button>
-          <button class="btn btn-alt" onclick="startSpeedMatch()">⚡ Speed Match</button>
+        <section id="lab" class="screen active">
+        <div class="control-card">
+          <select id="levelSelect" onchange="loadLevel()"></select>
+          <div style="margin-top:6px; text-align:center;">
+            <button class="btn active-sub" onclick="setMode('study')">📖 Study Cards</button>
+            <button class="btn btn-alt" onclick="setMode('quiz')">🎯 Field Quiz</button>
+            <button class="btn btn-alt" onclick="startSpeedMatch()">⚡ Speed Match</button>
+          </div>
         </div>
         <div id="gameArea" class="card"></div>
       </section>
+
 
       <section id="academia" class="screen"></section>
       <section id="studio" class="screen"></section>
