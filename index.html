@@ -20,7 +20,7 @@
       </div>
     </header>
 
-       <nav>
+    <nav>
       <button class="tab-btn active" onclick="showTab('lab', this)">Dig Site</button>
       <button class="tab-btn" onclick="showTab('games', this)">Games</button>
       <button class="tab-btn" onclick="showTab('academia', this)">Codex</button>
@@ -29,43 +29,26 @@
       <button class="tab-btn" onclick="showTab('trophies', this)">Vault</button>
     </nav>
 
-
-
     <main>
-               <section id="lab" class="screen active">
-        <div class="control-card">
-          <select id="levelSelect" onchange="loadLevel()"></select>
-          <div style="margin-top:6px; text-align:center;">
-            <button class="btn active-sub" onclick="setMode('study')">📖 Study Cards</button>
-            <button class="btn btn-alt" onclick="setMode('quiz')">🎯 Field Quiz</button>
-          </div>
-        </div>
-        <div id="gameArea" data-home-id="labStageBox" class="card"></div>
-      </section>
-
-
+      <section id="lab" class="screen active"></section>
       <section id="games" class="screen"></section>
-
-
-
-
       <section id="academia" class="screen"></section>
       <section id="drills" class="screen"></section>
-
       <section id="studio" class="screen"></section>
 
-            <section id="trophies" class="screen">
+      <section id="trophies" class="screen">
         <div class="control-card" style="text-align:center;">
           <h2 style="margin:0 0 4px;">🏆 Specimen Vault</h2>
           <p id="vaultProgressText" style="margin:0; font-size:0.84rem; color:#5c635e;">
-            Score 100% on any Dig Site Field Quiz to excavate and authenticate its fossil badge.
+            Score 100% on any Dig Site Full-Deck Quiz to excavate and authenticate its fossil badge.
           </p>
         </div>
         <div id="trophyArea"></div>
       </section>
+    </main>
+  </div>
 
-
-   <script src="levels.js?v=2"></script>
+  <script src="levels.js?v=2"></script>
   <script src="levels_more.js"></script>
   <script src="speedmatch.js"></script>
   <script src="vocab_data.js"></script>
@@ -83,17 +66,12 @@
   <script src="studio.js?v=10"></script>
   <script src="stage3d.js"></script>
   <script src="games.js"></script>
+  <script src="digsite.js"></script>
   <script src="decor.js"></script>
-
-
   <script>
-    let lvlIdx = 0, wordIdx = 0, mode = 'study', score = 0;
     let badges = JSON.parse(localStorage.getItem('expedicion_badges') || '[]');
-    const sel = document.getElementById('levelSelect');
-    LEVELS.forEach((l, i) => sel.innerHTML += `<option value="${i}">${l.title}</option>`);
 
-       const SPECIMEN_ICONS = ["🧭", "📜", "💎", "🌿", "🦖", "🎬", "⚙️", "🏛️", "🔬", "👑"];
-
+    const SPECIMEN_ICONS = ["🧭", "📜", "💎", "🌿", "🦖", "🎬", "⚙️", "🏛️", "🔬", "👑"];
     const BADGE_EN = {
       "Explorador Novato": "Novice Explorer",
       "Decodificador de Códigos": "Code Decoder",
@@ -110,11 +88,11 @@
     function renderBadges() {
       const area = document.getElementById('trophyArea');
       const prog = document.getElementById('vaultProgressText');
-      if (!area) return;
+      if (!area || typeof LEVELS === 'undefined') return;
 
       const unlockedCount = LEVELS.filter(l => badges.includes(l.badge)).length;
       if (prog) {
-        prog.innerHTML = `<strong>${unlockedCount} of ${LEVELS.length}</strong> Museum Specimens Authenticated · Score 100% on a Field Quiz to unlock`;
+        prog.innerHTML = `<strong>${unlockedCount} of ${LEVELS.length}</strong> Museum Specimens Authenticated · Score 100% on a Quiz to unlock`;
       }
 
       area.innerHTML = `
@@ -147,8 +125,6 @@
       `;
     }
 
-
-
     function initTracker() {
       const today = new Date().toDateString();
       let stats = JSON.parse(localStorage.getItem('expedicion_stats') || `{"streak":1,"lastDate":"${today}","xp":0,"xpDate":"${today}"}`);
@@ -171,7 +147,7 @@
       document.getElementById('xpBadge').innerText = `Research XP: ${stats.xp}`;
     }
 
-     function activateStageBox(sectionId, fallbackId) {
+    function activateStageBox(sectionId, fallbackId) {
       document.querySelectorAll('#gameArea').forEach(el => {
         if (!el.closest(`#${sectionId}`)) el.id = el.dataset.homeId || 'idleStage';
       });
@@ -185,14 +161,13 @@
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
-      if (id === 'lab') { activateStageBox('lab', 'labStageBox'); render(); }
+      if (id === 'lab' && typeof initDigSite === 'function') initDigSite();
       if (id === 'games' && typeof initGamesTab === 'function') initGamesTab();
       if (id === 'academia' && typeof initAcademia === 'function') initAcademia();
       if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
+      if (id === 'trophies') renderBadges();
     }
-
-
 
     function speak(text) {
       if (!('speechSynthesis' in window)) return;
@@ -206,62 +181,12 @@
     }
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
-    function loadLevel() { lvlIdx = Number(sel.value); wordIdx = 0; score = 0; render(); }
-    function setMode(m) { mode = m; wordIdx = 0; score = 0; render(); }
-    function move(dir) {
-      const len = LEVELS[lvlIdx].words.length;
-      wordIdx = (wordIdx + dir + len) % len;
-      addXP(2);
-      render();
-    }
-
-    function check(ans) {
-      if (ans === LEVELS[lvlIdx].words[wordIdx].en) { score++; addXP(10); }
-      wordIdx++;
-      render();
-    }
-
-    function render() {
-      const lvl = LEVELS[lvlIdx], item = lvl.words[wordIdx], area = document.getElementById('gameArea');
-      if (!area) return;
-      if (mode === 'study') {
-        area.innerHTML = `
-          <p>Specimen ${wordIdx + 1} of ${lvl.words.length}</p>
-          <div class="es-word">${item.es}</div>
-          <button class="btn btn-alt" onclick="speak('${item.es.replace(/'/g, "\\'")}')">🔊 Listen</button>
-          <h3>${item.en}</h3>
-          <p style="color:#484631;">💡 ${item.hint}</p>
-          <button class="btn btn-alt" onclick="move(-1)">⬅️ Prev</button>
-          <button class="btn" onclick="move(1)">Next ➡️</button>`;
-      } else {
-        if (wordIdx >= lvl.words.length) {
-          const passed = score === lvl.words.length;
-          if (passed && !badges.includes(lvl.badge)) {
-            badges.push(lvl.badge);
-            localStorage.setItem('expedicion_badges', JSON.stringify(badges));
-            renderBadges();
-          }
-          area.innerHTML = `<h3>Expedition Quiz Complete! Score: ${score}/${lvl.words.length}</h3>
-            <p>${passed ? '🎉 Badge Unlocked: ' + lvl.badge : 'Review the specimen cards and try for 100%!'}</p>
-            <button class="btn" onclick="setMode('study')">Back to Study</button>`;
-          return;
-        }
-        const opts = [...lvl.words].sort(() => Math.random() - 0.5).slice(0, 4);
-        if (!opts.includes(item)) opts[0] = item;
-        opts.sort(() => Math.random() - 0.5);
-        area.innerHTML = `<p>Field Check ${wordIdx + 1}/${lvl.words.length}</p>
-          <div class="es-word">${item.es}</div>
-          <button class="btn btn-alt" onclick="speak('${item.es.replace(/'/g, "\\'")}')">🔊 Listen</button>
-          ${opts.map(o => `<button class="choice-btn" onclick="check('${o.en.replace(/'/g, "\\'")}')">${o.en}</button>`).join('')}`;
-      }
-    }
-
-    render();
+    if (typeof initDigSite === 'function') initDigSite();
     renderBadges();
     initTracker();
-    initAcademia();
-    initStudio();
-    injectPaleoDecor();
+    if (typeof initAcademia === 'function') initAcademia();
+    if (typeof initStudio === 'function') initStudio();
+    if (typeof injectPaleoDecor === 'function') injectPaleoDecor();
   </script>
 </body>
 </html>
