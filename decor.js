@@ -20,7 +20,7 @@ function injectPaleoDecor() {
   });
 
   injectJurassicBackdrop();
-  injectHeaderFoliage();
+
 }
 
 function injectJurassicBackdrop() {
