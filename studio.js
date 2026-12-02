@@ -1,14 +1,8 @@
-const PROP_CHIPS = [
-  "🦖 dinosaur", "🦕 triceratops", "🦅 pterodactyl", "🐉 dragon", "🤖 robot",
-  "⚔️ knight", "🧟 zombie", "💀 skeleton", "🌋 volcano", "🔬 lab",
-  "🌙 night", "⚡ lightning", "🌴 jungle", "⛺ tent", "🛸 ufo",
-  "💎 crystal", "🟢 slime", "🦴 fossil", "📸 camera", "🏃 run"
-];
-
 let translatedSpanishScene = "";
 let currentEnglishScene = "";
+let spanishOnlyDropdowns = false;
 
-function getWordsForCats(catList) {
+function getStoryPool(catList) {
   const pool = [];
   catList.forEach(c => {
     if (typeof VOCAB_CATEGORIES !== 'undefined' && VOCAB_CATEGORIES[c]) {
@@ -20,48 +14,29 @@ function getWordsForCats(catList) {
       });
     }
   });
-  return pool.length ? pool : [{ en: "the dinosaur", es: "el dinosaurio" }];
+  return pool.length ? pool : [{ en: "dinosaur", es: "dinosaurio" }];
 }
 
 function initStudio() {
-  const savedDraft = localStorage.getItem('expedicion_draft') || "";
-  const chipsHtml = PROP_CHIPS.map(c => {
-    const word = c.split(' ').at(1);
-    return `<button type="button" class="btn btn-alt" style="padding:5px 10px; margin:3px; font-size:0.85rem;" onclick="insertWord('${word}')">${c}</button>`;
-  }).join('');
-
   document.getElementById('studio').innerHTML = `
-    <h2>🎬 Estudio de Guiones (Director's Studio)</h2>
+    <h2>🎬 Estudio de Guiones (Interactive Mad-Libs)</h2>
 
     <div class="card" style="text-align:left;">
-      <h3 style="margin-top:0;">1. Dynamic Bilingual Story Builder (15 Blueprints)</h3>
-      <p style="font-size:0.85rem; color:#484631; margin-top:0;">Pick a story blueprint, fill the blanks from your entire Spanish vocabulary, or tap Randomize!</p>
-      <select id="storySelect" class="choice-btn" onchange="renderStorySlots()">
-        ${STORY_BLUEPRINTS.map((b, i) => `<option value="${i}">${b.title}</option>`).join('')}
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0;">1. Choose an Adventure Story</h3>
+        <button class="btn btn-alt" style="margin:0; font-size:0.8rem;" onclick="toggleDropdownHintMode()">
+          👁️ Dropdowns: <span id="hintModeLabel">Spanish + English Hint</span>
+        </button>
+      </div>
+      <select id="storySelect" class="choice-btn" onchange="renderInlineMadLib()">
+        ${INLINE_STORIES.map((s, i) => `<option value="${i}">${s.title}</option>`).join('')}
       </select>
-      <div id="storySlotsBox" style="margin-top:8px;"></div>
-      <div style="text-align:center; margin-top:10px;">
-        <button class="btn btn-alt" onclick="randomizeStorySlots()">🎲 Randomize All Blanks</button>
-        <button class="btn" onclick="buildMadLibStory()">🎥 Build Spanish Story & Animate</button>
+      <div style="text-align:center; margin:10px 0;">
+        <button class="btn btn-alt" onclick="randomizeInlineBlanks()">🎲 Randomize All Blanks</button>
+        <button class="btn" onclick="translateAndAnimateInline()">🎥 Translate to Spanish & Animate</button>
       </div>
-    </div>
 
-    <div class="card" style="text-align:left;">
-      <button class="btn btn-alt" style="width:100%; margin:0;" onclick="toggleCheatSheet()">📖 Tap to Show/Hide Stage Prop & Cast Triggers</button>
-      <div id="cheatSheetBox" style="display:none; margin-top:10px; padding-top:8px; border-top:1px solid #84764f;">
-        <div>${chipsHtml}</div>
-      </div>
-    </div>
-
-    <div class="card" style="text-align:left;">
-      <h3 style="margin-top:0;">2. Free-Write Script & Chapter Notebook</h3>
-      <textarea id="notebookBox" rows="4" placeholder="Your generated story appears here—or write your own scene!">${savedDraft}</textarea>
-      <div style="text-align:center; margin-top:10px;">
-        <button class="btn" onclick="animateCustomNotebook()">🎞️ Animate Notebook</button>
-        <button class="btn btn-alt" onclick="openScriptModal()">📖 Script Pop-Up</button>
-        <button class="btn btn-alt" onclick="saveSceneToLibrary()">💾 Save</button>
-        <button class="btn btn-alt" onclick="clearNotebook()">🗑️ Clear</button>
-      </div>
+      <div id="inlineStoryBox" style="background:#ffffff; border:1.5px solid #84764f; border-radius:10px; padding:16px; line-height:2.15; font-size:1.02rem; color:#1c1f1d; margin-top:10px;"></div>
     </div>
 
     <div id="movieStageWrap" class="card" style="display:none; background:#1c1f1d; text-align:center;">
@@ -73,127 +48,97 @@ function initStudio() {
     <div id="scriptOutput" class="card" style="display:none; background:#1c1f1d; color:#f5f1e6; text-align:left;"></div>
 
     <div class="card" style="text-align:left;">
-      <h3 style="margin-top:0;">📚 Saved Scenes & Chapters</h3>
-      <div id="savedScenesList" style="font-size:0.9rem; color:#484631;">No saved scenes yet.</div>
-    </div>
-
-    <div id="scriptModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-      <div style="background:#fcfaf4; border:3px solid #84764f; border-radius:14px; max-width:560px; width:100%; padding:20px; text-align:left; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #84764f; padding-bottom:8px; margin-bottom:12px;">
-          <strong style="font-family:Cinzel,serif; color:#176564; font-size:1.1rem;">📜 BILINGUAL SCRIPT READER</strong>
-          <button class="btn btn-alt" style="padding:4px 10px; margin:0;" onclick="closeScriptModal()">✖ Close</button>
-        </div>
-        <div id="modalBodyContent" style="max-height:55vh; overflow-y:auto; line-height:1.6;"></div>
-        <div style="text-align:center; margin-top:14px;">
-          <button class="btn" onclick="readNotebook()">🔊 Read Spanish Aloud</button>
-        </div>
-      </div>
+      <h3 style="margin-top:0;">📚 Saved Bilingual Stories</h3>
+      <div id="savedScenesList" style="font-size:0.9rem; color:#484631;">No saved stories yet.</div>
     </div>
   `;
-  renderStorySlots();
+  renderInlineMadLib();
   renderSavedScenes();
 }
-function renderStorySlots() {
-  const idx = Number(document.getElementById('storySelect').value || 0);
-  const bp = STORY_BLUEPRINTS.at(idx);
-  const box = document.getElementById('storySlotsBox');
-
-  box.innerHTML = bp.slots.map((slot, sIdx) => {
-    const items = slot.type === 'action' ? STORY_ACTIONS : getWordsForCats(slot.cats);
-    return `
-      <div style="margin-bottom:8px;">
-        <label style="font-size:0.82rem; font-weight:700; color:#176564;">Blank ${sIdx + 1}: ${slot.label}</label>
-        <select id="slotPick_${sIdx}" class="choice-btn" style="margin-top:3px;">
-          ${items.map((w, wIdx) => slot.type === 'action'
-            ? `<option value="${wIdx}">to ${w.infEn}  —  (${w.infEs})</option>`
-            : `<option value="${wIdx}">${w.en}  —  (${w.es})</option>`
-          ).join('')}
-        </select>
-      </div>`;
-  }).join('');
+function toggleDropdownHintMode() {
+  spanishOnlyDropdowns = !spanishOnlyDropdowns;
+  document.getElementById('hintModeLabel').innerText = spanishOnlyDropdowns ? "Spanish Only (Hard)" : "Spanish + English Hint";
+  const savedVals = {};
+  document.querySelectorAll('[id^="inlineSlot_"]').forEach(sel => { savedVals[sel.id] = sel.selectedIndex; });
+  renderInlineMadLib();
+  Object.entries(savedVals).forEach(([id, idx]) => { const el = document.getElementById(id); if (el) el.selectedIndex = idx; });
 }
 
-function buildMadLibStory() {
+function renderInlineMadLib() {
   const idx = Number(document.getElementById('storySelect').value || 0);
-  const bp = STORY_BLUEPRINTS.at(idx);
-  const chosen = bp.slots.map((slot, sIdx) => {
-    const items = slot.type === 'action' ? STORY_ACTIONS : getWordsForCats(slot.cats);
-    const wIdx = Number(document.getElementById(`slotPick_${sIdx}`).value || 0);
-    return items.at(wIdx);
+  const story = INLINE_STORIES.at(idx);
+  const box = document.getElementById('inlineStoryBox');
+
+  const renderedHtml = story.enText.replace(/\{(\d+)\}/g, (_, numStr) => {
+    const sIdx = Number(numStr);
+    const slot = story.slots.at(sIdx);
+    const pool = getStoryPool(slot.cats);
+    const opts = pool.map((w, wIdx) => {
+      const label = spanishOnlyDropdowns ? w.es : `${w.es} (${w.en})`;
+      return `<option value="${wIdx}">${label}</option>`;
+    }).join('');
+    return `<select id="inlineSlot_${sIdx}" title="${slot.label}" style="display:inline-block; width:auto; max-width:210px; padding:3px 6px; margin:2px; border:1.5px solid #176564; border-radius:6px; background:#eef6f6; color:#176564; font-weight:700; font-size:0.9rem;">
+      <option value="" disabled selected>[${slot.label}]</option>
+      ${opts}
+    </select>`;
   });
 
-  const story = bp.build(chosen);
-  currentEnglishScene = story.en;
-  translatedSpanishScene = story.es;
-
-  const box = document.getElementById('notebookBox');
-  box.value = story.en;
-  localStorage.setItem('expedicion_draft', story.en);
-
-  displayBilingualResult(story.en, story.es);
-  if (typeof playAnimatedStage === 'function') playAnimatedStage(story.en, story.es);
+  box.innerHTML = renderedHtml.replace(/\n/g, '<br>');
 }
 
+function randomizeInlineBlanks() {
+  document.querySelectorAll('[id^="inlineSlot_"]').forEach(sel => {
+    if (sel.options.length > 1) {
+      sel.selectedIndex = 1 + Math.floor(Math.random() * (sel.options.length - 1));
+    }
+  });
+}
 
-function displayBilingualResult(enText, esText) {
+function translateAndAnimateInline() {
+  const idx = Number(document.getElementById('storySelect').value || 0);
+  const story = INLINE_STORIES.at(idx);
+
+  const chosen = story.slots.map((slot, sIdx) => {
+    const pool = getStoryPool(slot.cats);
+    const sel = document.getElementById(`inlineSlot_${sIdx}`);
+    const pickIdx = (sel && sel.value !== "") ? Number(sel.value) : Math.floor(Math.random() * pool.length);
+    if (sel && sel.value === "") sel.selectedIndex = pickIdx + 1;
+    return pool.at(pickIdx);
+  });
+
+  currentEnglishScene = story.enText.replace(/\{(\d+)\}/g, (_, n) => chosen.at(Number(n)).en.toLowerCase());
+  translatedSpanishScene = story.esText.replace(/\{(\d+)\}/g, (_, n) => chosen.at(Number(n)).es);
+
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
   out.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <span style="color:#239dab; font-weight:bold;">🎬 GUIÓN EN ESPAÑOL (100% TRANSLATED)</span>
+      <span style="color:#239dab; font-weight:bold;">🎬 HISTORIA COMPLETA EN ESPAÑOL</span>
       <div>
-        <button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Read Spanish</button>
-        <button class="btn btn-alt" style="margin:2px;" onclick="openScriptModal()">📖 Pop-Up View</button>
+        <button class="btn" style="margin:2px;" onclick="readNotebook()">🔊 Listen to Story</button>
+        <button class="btn btn-alt" style="margin:2px;" onclick="saveSceneToLibrary()">💾 Save Story</button>
       </div>
     </div>
-    <div style="white-space:pre-wrap; line-height:1.65; font-size:1.08rem; color:#f5f1e6;">${esText}</div>
-    <hr style="border-color:#484631; margin:12px 0;">
-    <div style="color:#aab192; font-size:0.88rem;"><strong>English Story:</strong><br>${enText}</div>
+    <div style="line-height:1.7; font-size:1.05rem; color:#f5f1e6;">${translatedSpanishScene.replace(/\n/g, '<br>')}</div>
   `;
-}
 
-function animateCustomNotebook() {
-  const text = document.getElementById('notebookBox').value.trim();
-  if (!text) return;
-  currentEnglishScene = text;
-  if (text !== currentEnglishScene || !translatedSpanishScene) {
-    // Keep existing Spanish if matching, otherwise show English alongside prompt to use Story Builder
+  if (typeof playAnimatedStage === 'function') {
+    playAnimatedStage(currentEnglishScene, translatedSpanishScene);
   }
-  if (typeof playAnimatedStage === 'function') playAnimatedStage(text, translatedSpanishScene || text);
-  openScriptModal();
+  out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-
-function openScriptModal() {
-  const text = document.getElementById('notebookBox').value.trim();
-  if (!text && !translatedSpanishScene) return;
-  const esShow = translatedSpanishScene || "Use the Dynamic Story Builder above to generate full, 100% accurate Spanish translations from all your vocabulary words!";
-  document.getElementById('modalBodyContent').innerHTML = `
-    <div style="background:#eef6f6; border-left:4px solid #176564; padding:12px; border-radius:8px; margin-bottom:12px;">
-      <div style="font-size:0.78rem; font-weight:700; color:#176564; text-transform:uppercase;">Español (Spanish Script)</div>
-      <div style="font-size:1.1rem; font-weight:600; color:#1c1f1d; margin-top:4px;">${esShow}</div>
-    </div>
-    <div style="background:#f5f1e6; border-left:4px solid #84764f; padding:12px; border-radius:8px;">
-      <div style="font-size:0.78rem; font-weight:700; color:#484631; text-transform:uppercase;">English Original</div>
-      <div style="font-size:0.98rem; color:#1c1f1d; margin-top:4px;">${text || currentEnglishScene}</div>
-    </div>
-  `;
-  document.getElementById('scriptModal').style.display = 'flex';
-}
-
-function closeScriptModal() { document.getElementById('scriptModal').style.display = 'none'; }
-function toggleCheatSheet() { const b = document.getElementById('cheatSheetBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
-function insertWord(w) { const b = document.getElementById('notebookBox'); b.value = b.value ? `${b.value.trim()} ${w} ` : `${w} `; b.focus(); }
 
 function readNotebook() {
   if (!translatedSpanishScene) return;
-  speak(translatedSpanishScene.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim());
+  const plainText = translatedSpanishScene.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  speak(plainText);
 }
 
 function saveSceneToLibrary() {
-  const text = document.getElementById('notebookBox').value.trim();
-  if (!text) return;
+  if (!translatedSpanishScene) return;
   const list = JSON.parse(localStorage.getItem('expedicion_library') || '[]');
-  list.unshift({ id: Date.now(), text, es: translatedSpanishScene });
+  const title = INLINE_STORIES.at(Number(document.getElementById('storySelect').value || 0)).title;
+  list.unshift({ id: Date.now(), title, es: translatedSpanishScene, en: currentEnglishScene });
   localStorage.setItem('expedicion_library', JSON.stringify(list.slice(0, 15)));
   renderSavedScenes();
 }
@@ -201,30 +146,28 @@ function saveSceneToLibrary() {
 function renderSavedScenes() {
   const list = JSON.parse(localStorage.getItem('expedicion_library') || '[]');
   const el = document.getElementById('savedScenesList');
-  if (!list.length) { el.innerHTML = "No saved scenes yet."; return; }
-  el.innerHTML = list.map((item, idx) => `
+  if (!list.length) { el.innerHTML = "No saved stories yet."; return; }
+  el.innerHTML = list.map(item => `
     <div style="padding:8px; border-bottom:1px solid #84764f; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <span><strong>Scene ${list.length - idx}:</strong> ${item.text.slice(0, 48)}...</span>
-      <button class="btn" style="padding:5px 10px; margin:0;" onclick="loadScene(${item.id})">▶️ Load</button>
+      <span><strong>${item.title || 'Saved Story'}</strong></span>
+      <button class="btn" style="padding:5px 10px; margin:0;" onclick="loadScene(${item.id})">▶️ Read & Listen</button>
     </div>
   `).join('');
 }
 
 function loadScene(id) {
   const found = JSON.parse(localStorage.getItem('expedicion_library') || '[]').find(i => i.id === id);
-  if (found) {
-    document.getElementById('notebookBox').value = found.text;
-    translatedSpanishScene = found.es || "";
-    displayBilingualResult(found.text, found.es || found.text);
-    if (typeof playAnimatedStage === 'function') playAnimatedStage(found.text, found.es || found.text);
-  }
-}
-
-function clearNotebook() {
-  document.getElementById('notebookBox').value = "";
-  localStorage.removeItem('expedicion_draft');
-  translatedSpanishScene = "";
-  document.getElementById('movieStageWrap').style.display = 'none';
-  document.getElementById('scriptOutput').style.display = 'none';
-  if (typeof fxAnimId !== 'undefined' && fxAnimId) cancelAnimationFrame(fxAnimId);
+  if (!found) return;
+  translatedSpanishScene = found.es;
+  currentEnglishScene = found.en;
+  const out = document.getElementById('scriptOutput');
+  out.style.display = 'block';
+  out.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="color:#239dab; font-weight:bold;">🎬 ${found.title}</span>
+      <button class="btn" style="margin:0;" onclick="readNotebook()">🔊 Listen to Story</button>
+    </div>
+    <div style="line-height:1.7; font-size:1.05rem; color:#f5f1e6;">${found.es.replace(/\n/g, '<br>')}</div>
+  `;
+  if (typeof playAnimatedStage === 'function') playAnimatedStage(found.en, found.es);
 }
