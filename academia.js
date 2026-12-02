@@ -8,11 +8,7 @@ let acadCat = Object.keys(VOCAB_CATEGORIES).at(0);
 let acadCardIdx = 0;
 let acadFlipped = false;
 
-const SAVED_CUSTOM_WORDS = JSON.parse(localStorage.getItem('expedicion_custom_vocab') || '{}');
-Object.keys(SAVED_CUSTOM_WORDS).forEach(cat => {
-  if (!VOCAB_CATEGORIES[cat]) VOCAB_CATEGORIES[cat] = [];
-  VOCAB_CATEGORIES[cat].push(...SAVED_CUSTOM_WORDS[cat]);
-});
+
 
 function initAcademia() {
   const acadDiv = document.getElementById('academia');
