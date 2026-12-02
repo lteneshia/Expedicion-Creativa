@@ -59,7 +59,7 @@ function injectJurassicBackdrop() {
   let tracks = '';
   const sizes = [0.68, 0.94, 0.78, 0.98, 0.72, 0.88];
   for (let i = 0; i < 8; i++) {
-    const y = 25 + i * 245;
+    const y = 275 + i * 245;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
     // Left margin: natural spaced 2-foot walking stride
@@ -69,6 +69,7 @@ function injectJurassicBackdrop() {
     tracks += watercolorTrack(785, y + 55, s2, -9, 1);
     tracks += watercolorTrack(803, y + 170, s1, 11, -1);
   }
+  
 
 
   layer.innerHTML = `
@@ -78,6 +79,56 @@ function injectJurassicBackdrop() {
   `;
   container.prepend(layer);
 }
+function injectHeaderFoliage() {
+  const header = document.querySelector('header');
+  if (!header || document.getElementById('headerFoliageLayer')) return;
+  header.style.position = 'relative';
+  header.style.overflow = 'hidden';
+
+  Array.from(header.children).forEach(el => {
+    el.style.position = 'relative';
+    el.style.zIndex = '1';
+  });
+
+  // Left side: Fan-shaped Ginkgo biloba leaves + unfurling spiral fiddlehead fern
+  const leftPlants = `
+    <g transform="translate(8, 12)" fill="none" stroke-linecap="round">
+      <!-- Sweeping Cycad Frond -->
+      <path d="M-4 220 Q28 145 78 92" stroke="#6d9c75" stroke-width="2.2" opacity="0.5"/>
+      <path d="M12 190 L32 182 M22 172 L45 164 M33 154 L58 146 M44 136 L68 128 M56 118 L78 112" stroke="#8ab890" stroke-width="2" opacity="0.45"/>
+      <path d="M12 190 L2 172 M22 172 L10 152 M33 154 L20 134 M44 136 L30 116" stroke="#8ab890" stroke-width="2" opacity="0.45"/>
+      <!-- Unfurling Spiral Fiddlehead Crozier -->
+      <path d="M6 125 C12 95 28 72 44 74 C56 76 60 90 50 98 C42 104 33 96 37 87 C40 81 47 83 46 89" stroke="#aab192" stroke-width="2.6" opacity="0.6"/>
+      <!-- Fan-Shaped Ginkgo Biloba Leaf -->
+      <g transform="translate(36, 38) rotate(-18)" opacity="0.48">
+        <path d="M0 28 L0 12" stroke="#aab192" stroke-width="1.8"/>
+        <path d="M0 12 C-16 6 -24 -8 -18 -18 C-10 -22 -3 -16 -1 -8 L1 -8 C3 -16 10 -22 18 -18 C24 -8 16 6 0 12 Z" fill="#5e8c68" stroke="#d8c7a3" stroke-width="1"/>
+      </g>
+    </g>`;
+
+  // Right side: Mirrored Cycad frond, Fiddlehead spiral & Ginkgo leaf
+  const rightPlants = `
+    <g transform="translate(112, 12) scale(-1, 1)" fill="none" stroke-linecap="round">
+      <path d="M-4 220 Q28 145 78 92" stroke="#6d9c75" stroke-width="2.2" opacity="0.5"/>
+      <path d="M12 190 L32 182 M22 172 L45 164 M33 154 L58 146 M44 136 L68 128 M56 118 L78 112" stroke="#8ab890" stroke-width="2" opacity="0.45"/>
+      <path d="M12 190 L2 172 M22 172 L10 152 M33 154 L20 134 M44 136 L30 116" stroke="#8ab890" stroke-width="2" opacity="0.45"/>
+      <path d="M6 125 C12 95 28 72 44 74 C56 76 60 90 50 98 C42 104 33 96 37 87 C40 81 47 83 46 89" stroke="#aab192" stroke-width="2.6" opacity="0.6"/>
+      <g transform="translate(36, 38) rotate(-18)" opacity="0.48">
+        <path d="M0 28 L0 12" stroke="#aab192" stroke-width="1.8"/>
+        <path d="M0 12 C-16 6 -24 -8 -18 -18 C-10 -22 -3 -16 -1 -8 L1 -8 C3 -16 10 -22 18 -18 C24 -8 16 6 0 12 Z" fill="#5e8c68" stroke="#d8c7a3" stroke-width="1"/>
+      </g>
+    </g>`;
+
+  const layer = document.createElement('div');
+  layer.id = 'headerFoliageLayer';
+  layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:0;';
+  layer.innerHTML = `
+    <svg width="120" height="250" viewBox="0 0 120 250" style="position:absolute; left:0; top:0; height:100%;">${leftPlants}</svg>
+    <svg width="120" height="250" viewBox="0 0 120 250" style="position:absolute; right:0; top:0; height:100%;">${rightPlants}</svg>
+  `;
+  header.prepend(layer);
+}
+
 
 function injectHeaderTracks() {
   const header = document.querySelector('header');
