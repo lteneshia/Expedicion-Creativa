@@ -72,27 +72,37 @@ function injectHeaderFoliage() {
     el.style.zIndex = '2';
   });
 
-  const plants = `
-    <g transform="translate(8, 18)" fill="none" stroke-linecap="round">
-      <path d="M-6 235 Q30 155 86 98" stroke="#8ab890" stroke-width="2.4" opacity="0.65"/>
-      <path d="M12 202 L34 194 M23 182 L48 174 M35 162 L62 154 M48 142 L74 134 M61 122 L85 116" stroke="#aab192" stroke-width="2.2" opacity="0.6"/>
-      <path d="M12 202 L1 182 M23 182 L10 160 M35 162 L21 140 M48 142 L33 120" stroke="#aab192" stroke-width="2.2" opacity="0.6"/>
-      <path d="M6 130 C13 96 30 72 48 75 C61 77 65 92 54 101 C45 107 35 98 40 88 C43 82 51 84 49 91" stroke="#d8c7a3" stroke-width="2.8" opacity="0.72"/>
-      <g transform="translate(42, 40) rotate(-18)" opacity="0.68">
-        <path d="M0 30 L0 13" stroke="#d8c7a3" stroke-width="2"/>
-        <path d="M0 13 C-18 6 -27 -9 -20 -20 C-11 -25 -3 -18 -1 -9 L1 -9 C3 -18 11 -25 20 -20 C27 -9 18 6 0 13 Z" fill="#6d9c75" stroke="#e6d6b5" stroke-width="1.2"/>
+  // Tone-on-tone filled botanical silhouettes (no outlines) for a luxury museum wallpaper look
+  const botanicalSilhouettes = `
+    <g>
+      <!-- Back Layer: Large Broad Cycad Palm Frond Silhouette (Deep Tonal Teal) -->
+      <path d="M-12 275 Q22 165 98 85 Q65 135 28 195 Q68 158 112 128 Q75 168 35 215 Q76 188 118 168 Q78 202 38 238 Q78 220 115 208 Q68 238 18 275 Z" fill="#103f3e" opacity="0.58"/>
+      <path d="M-18 250 Q8 160 55 95 Q38 140 16 185 Q42 148 75 118 Q48 160 22 205 Q52 175 86 152 Q52 188 20 228 Z" fill="#286965" opacity="0.42"/>
+
+      <!-- Mid Layer: Authentic Fan-Shaped Ginkgo Leaf Silhouettes (Wavy Fan Edge, Not Hearts) -->
+      <g transform="translate(46, 56) rotate(-22)" fill="#317873" opacity="0.46">
+        <path d="M-1.5 34 L-1 14 L1 14 L1.5 34 Z"/>
+        <path d="M0 15 C-18 12 -32 0 -34 -14 C-27 -17 -21 -14 -16 -17 C-11 -20 -6 -16 -2 -18 L-0.8 -6 L0.8 -6 L2 -18 C6 -16 11 -20 16 -17 C21 -14 27 -17 34 -14 C32 0 18 12 0 15 Z"/>
       </g>
+      <g transform="translate(88, 108) rotate(16) scale(0.75)" fill="#124746" opacity="0.55">
+        <path d="M-1.5 34 L-1 14 L1 14 L1.5 34 Z"/>
+        <path d="M0 15 C-18 12 -32 0 -34 -14 C-27 -17 -21 -14 -16 -17 C-11 -20 -6 -16 -2 -18 L-0.8 -6 L0.8 -6 L2 -18 C6 -16 11 -20 16 -17 C21 -14 27 -17 34 -14 C32 0 18 12 0 15 Z"/>
+      </g>
+
+      <!-- Front Layer: Solid Tapered Fiddlehead Fern Crozier Silhouette -->
+      <path d="M6 175 C10 130 22 92 46 90 C64 88 74 104 68 120 C62 134 46 136 40 124 C36 115 43 106 51 109 C55 111 55 117 50 118 C48 118 47 115 49 114 C46 112 43 116 45 120 C48 126 57 125 60 117 C63 107 56 98 45 99 C29 101 21 134 18 175 Z" fill="#8fa893" opacity="0.28"/>
     </g>`;
 
   const layer = document.createElement('div');
   layer.id = 'headerFoliageLayer';
   layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:1;';
   layer.innerHTML = `
-    <svg width="130" height="270" viewBox="0 0 130 270" style="position:absolute; left:0; top:0; height:100%;">${plants}</svg>
-    <svg width="130" height="270" viewBox="0 0 130 270" style="position:absolute; right:0; top:0; height:100%; transform:scaleX(-1);">${plants}</svg>
+    <svg width="160" height="280" viewBox="0 0 160 280" style="position:absolute; left:0; top:0; height:100%;">${botanicalSilhouettes}</svg>
+    <svg width="160" height="280" viewBox="0 0 160 280" style="position:absolute; right:0; top:0; height:100%; transform:scaleX(-1);">${botanicalSilhouettes}</svg>
   `;
   header.prepend(layer);
 }
+
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('.btn, .btn-alt');
