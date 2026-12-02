@@ -1,9 +1,23 @@
+let gameStreak = Number(localStorage.getItem('expedicion_game_streak') || 0);
+
+function updateGameStreak(won) {
+  gameStreak = won ? gameStreak + 1 : 0;
+  localStorage.setItem('expedicion_game_streak', String(gameStreak));
+  const badge = document.getElementById('gameStreakBadge');
+  if (badge) badge.innerText = `🔥 Game Streak: ${gameStreak}`;
+}
+
 function initGamesTab() {
   const gamesDiv = document.getElementById('games');
   if (!gamesDiv) return;
   gamesDiv.innerHTML = `
     <div class="control-card">
-      <h2 style="margin:0 0 8px; text-align:center;">🕹️ Dino Games</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <h2 style="margin:0; font-size:1.3rem;">🕹️ Dino Games</h2>
+        <span id="gameStreakBadge" style="background:#fdf8ee; color:#84764f; border:1px solid #a68a56; padding:3px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">
+          🔥 Game Streak: ${gameStreak}
+        </span>
+      </div>
       <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
         <button class="btn active-sub" onclick="launchGame(startFossilDig)">🦴 Fossil Dig</button>
         <button class="btn btn-alt" onclick="launchGame(startDinoSprint)">🦕 Dino Sprint</button>
@@ -63,7 +77,7 @@ function normChar(ch) {
   return ch.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-// GAME 1: FOSSIL DIG (Dynamic Word Decipher)
+// GAME 1: FOSSIL DIG (With Skip & Streak)
 let digWord = null, digGuessed = new Set(), digWrong = 0;
 
 function startFossilDig() {
@@ -71,6 +85,11 @@ function startFossilDig() {
   digGuessed = new Set();
   digWrong = 0;
   renderFossilDig();
+}
+
+function skipFossilDig() {
+  updateGameStreak(false);
+  startFossilDig();
 }
 
 function renderFossilDig() {
@@ -88,32 +107,38 @@ function renderFossilDig() {
 
   const lost = digWrong >= maxBrushes;
   if (solved) {
+    updateGameStreak(true);
     if (typeof addXP === 'function') addXP(8);
     speak(digWord.es);
+  } else if (lost) {
+    updateGameStreak(false);
   }
 
   area.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
       <span style="background:#eef4ef; color:#3b6e4c; padding:3px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">🦴 Fossil Dig · ${digWord.cat}</span>
-      <span style="font-size:0.82rem; font-weight:700; color:#84764f;">Brushes Left: ${"🖌️".repeat(Math.max(0, maxBrushes - digWrong)) || "💔"}</span>
+      <span style="font-size:0.82rem; font-weight:700; color:#84764f;">Brushes: ${"🖌️".repeat(Math.max(0, maxBrushes - digWrong)) || "💔"}</span>
     </div>
     <p style="color:#5c635e; margin:4px 0; font-size:0.88rem;">Unearth the Spanish term for:</p>
-    <h3 style="color:#176564; font-size:1.25rem; margin:4px 0 12px;">"${digWord.en}"</h3>
-    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:2rem; font-weight:700; letter-spacing:4px; color:#232624; margin:12px 0; padding:12px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5);">
+    <h3 style="color:#176564; font-size:1.25rem; margin:4px 0 10px;">"${digWord.en}"</h3>
+    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.95rem; font-weight:700; letter-spacing:4px; color:#232624; margin:10px 0; padding:12px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5);">
       ${lost ? digWord.es : display}
     </div>
     ${(solved || lost) ? `
       <div style="padding:10px; border-radius:12px; background:${solved ? '#eef4ef' : '#fdf8ee'}; border:1px solid #a68a56; margin:10px 0;">
-        <strong>${solved ? '🎉 Specimen Unearthed! (+8 XP)' : `🪨 Out of brushes! The specimen was "${digWord.es}"`}</strong><br>
+        <strong>${solved ? '🎉 Specimen Unearthed! (+8 XP)' : `🪨 Out of brushes! It was "${digWord.es}"`}</strong><br>
         <button class="btn btn-alt" onclick="speak('${digWord.es.replace(/'/g, "\\'")}')">🔊 Listen</button>
         <button class="btn" onclick="startFossilDig()">Dig Next Fossil ➡️</button>
       </div>
     ` : `
-      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:10px;">
+      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:8px;">
         ${letters.map(l => {
           const used = digGuessed.has(normChar(l));
-          return `<button class="btn btn-alt" style="padding:6px 10px; margin:2px; min-width:34px; opacity:${used ? '0.35' : '1'};" ${used ? 'disabled' : ''} onclick="guessDigLetter('${l}')">${l}</button>`;
+          return `<button class="btn btn-alt" style="padding:5px 9px; margin:2px; min-width:33px; opacity:${used ? '0.35' : '1'};" ${used ? 'disabled' : ''} onclick="guessDigLetter('${l}')">${l}</button>`;
         }).join('')}
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-alt" style="font-size:0.76rem; padding:5px 14px;" onclick="skipFossilDig()">⏭️ Skip Specimen</button>
       </div>
     `}
   `;
@@ -122,11 +147,10 @@ function renderFossilDig() {
 function guessDigLetter(letter) {
   const n = normChar(letter);
   digGuessed.add(n);
-  const targetNorm = normChar(digWord.es);
-  if (!targetNorm.includes(n)) digWrong++;
+  if (!normChar(digWord.es).includes(n)) digWrong++;
   renderFossilDig();
 }
-// GAME 2: DINO SPRINT (45-Second Endless Vocab Blitz)
+// GAME 2: DINO SPRINT (With Skip & Streak)
 let sprintTimer = null, sprintTime = 45, sprintScore = 0, sprintStreak = 0, sprintCurrent = null;
 
 function startDinoSprint() {
@@ -144,6 +168,12 @@ function startDinoSprint() {
   }, 1000);
 }
 
+function skipSprintWord() {
+  sprintStreak = 0;
+  updateGameStreak(false);
+  nextSprintRound();
+}
+
 function nextSprintRound() {
   const choices = pickRandomVocab(4);
   sprintCurrent = choices[0];
@@ -154,10 +184,13 @@ function nextSprintRound() {
   area.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <span id="sprintClock" style="background:#fdf8ee; color:#84764f; border:1px solid #a68a56; padding:4px 12px; border-radius:999px; font-weight:700; font-size:0.82rem;">⏱️ ${sprintTime}s</span>
-      <span style="font-weight:700; color:#176564; font-size:0.85rem;">🦕 Score: ${sprintScore} · Streak: ${sprintStreak}🔥</span>
+      <span style="font-weight:700; color:#176564; font-size:0.85rem;">🦕 Score: ${sprintScore} · Round Streak: ${sprintStreak}🔥</span>
     </div>
     <div class="es-word" style="margin:10px 0;">${sprintCurrent.es}</div>
-    <button class="btn btn-alt" style="padding:4px 12px; font-size:0.76rem; margin-bottom:8px;" onclick="speak('${sprintCurrent.es.replace(/'/g, "\\'")}')">🔊 Hear</button>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-alt" style="padding:4px 12px; font-size:0.76rem;" onclick="speak('${sprintCurrent.es.replace(/'/g, "\\'")}')">🔊 Hear</button>
+      <button class="btn btn-alt" style="padding:4px 12px; font-size:0.76rem;" onclick="skipSprintWord()">⏭️ Skip</button>
+    </div>
     ${shuffled.map(c => `<button class="choice-btn" onclick="answerSprint('${c.en.replace(/'/g, "\\'")}')">${c.en}</button>`).join('')}
   `;
 }
@@ -165,11 +198,13 @@ function nextSprintRound() {
 function answerSprint(pickedEn) {
   if (pickedEn === sprintCurrent.en) {
     sprintStreak++;
+    updateGameStreak(true);
     const bonus = sprintStreak >= 3 ? 2 : 1;
     sprintScore += bonus;
     if (typeof addXP === 'function') addXP(bonus * 2);
   } else {
     sprintStreak = 0;
+    updateGameStreak(false);
   }
   nextSprintRound();
 }
@@ -184,7 +219,7 @@ function endDinoSprint() {
   `;
 }
 
-// GAME 3: SONAR ECHO (Audio Listening Challenge)
+// GAME 3: SONAR ECHO (With Skip & Streak)
 let sonarTarget = null;
 
 function startSonarEcho() {
@@ -196,14 +231,23 @@ function startSonarEcho() {
   document.getElementById('gameArea').innerHTML = `
     <span style="background:#eef4ef; color:#3b6e4c; padding:3px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">🎧 Sonar Echo · Audio Challenge</span>
     <p style="color:#5c635e; margin:10px 0 6px; font-size:0.9rem;">Listen carefully to the field radio and pick the matching specimen:</p>
-    <button class="btn" style="padding:10px 22px; font-size:0.95rem; margin-bottom:10px;" onclick="speak('${sonarTarget.es.replace(/'/g, "\\'")}')">🔊 Replay Audio</button>
+    <div style="margin-bottom:10px;">
+      <button class="btn" style="padding:8px 18px; font-size:0.88rem;" onclick="speak('${sonarTarget.es.replace(/'/g, "\\'")}')">🔊 Replay Audio</button>
+      <button class="btn btn-alt" style="padding:8px 14px; font-size:0.84rem;" onclick="skipSonarEcho()">⏭️ Skip</button>
+    </div>
     ${shuffled.map(c => `<button class="choice-btn" onclick="checkSonar('${c.en.replace(/'/g, "\\'")}')">${c.en}</button>`).join('')}
     <div id="sonarFeedback" style="margin-top:10px;"></div>
   `;
 }
 
+function skipSonarEcho() {
+  updateGameStreak(false);
+  startSonarEcho();
+}
+
 function checkSonar(pickedEn) {
   const isRight = pickedEn === sonarTarget.en;
+  updateGameStreak(isRight);
   if (isRight && typeof addXP === 'function') addXP(6);
   document.getElementById('sonarFeedback').innerHTML = `
     <div style="padding:10px; border-radius:12px; background:${isRight ? '#eef4ef' : '#fdf8ee'}; border:1px solid #a68a56;">
