@@ -29,60 +29,49 @@ function injectJurassicBackdrop() {
   layer.id = 'jurassicBackdrop';
   layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;';
 
-  // Realistic fleshy 3-toed theropod footprint (heel pad + 3 toes + claws)
-  const theropodPrint = (x, y, scale, rot, flipX = 1) => `
-    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" fill="#84764f" opacity="0.26">
-      <ellipse cx="0" cy="8" rx="4.2" ry="5.5"/>
-      <path d="M-4.5 4 Q-9 -3 -11 -11 L-12.5 -15 L-9.5 -12 Q-6 -4 -2.5 3 Z"/>
-      <path d="M-2 2 Q-1 -7 0 -17 L0 -22 L1.5 -17 Q2 -7 2 2 Z"/>
-      <path d="M2.5 3 Q6 -4 9.5 -12 L12.5 -15 L11 -11 Q9 -3 4.5 4 Z"/>
-    </g>`;
-
-  // Realistic quadrupedal print pair (large hind foot + smaller crescent front manus beside it)
-  const quadPair = (x, y, scale, rot) => `
-    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale})" fill="#84764f" opacity="0.24">
-      <ellipse cx="0" cy="6" rx="5.5" ry="7.5"/>
-      <circle cx="-4.5" cy="-2" r="1.7"/><circle cx="0" cy="-3.5" r="1.9"/><circle cx="4.5" cy="-2" r="1.7"/>
-      <path d="M8 -6 C11 -10, 16 -9, 17 -4 C15 -6, 11 -6, 8 -6 Z"/>
+  // Layered watercolor dinosaur track inspired by your field-guide & fossil photos
+  const watercolorTrack = (x, y, scale, rot, flipX = 1) => `
+    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.42">
+      <!-- Sweeping Jurassic Grass Blades Behind Print -->
+      <path d="M-12 18 Q-20 -12 -6 -34 Q-13 -12 -8 18 Z" fill="#5e8263" opacity="0.7"/>
+      <path d="M10 14 Q22 -14 14 -32 Q16 -12 7 14 Z" fill="#7a9c78" opacity="0.65"/>
+      <!-- Soft Watercolor Wash Halo -->
+      <ellipse cx="0" cy="2" rx="17" ry="23" fill="#d8cbb3" opacity="0.55"/>
+      <!-- Outer Sandstone Impression Rim -->
+      <path d="M-8 16 C-12 8 -16 -4 -14 -14 C-12 -18 -8 -15 -6 -8 C-4 -18 -2 -25 0 -25 C2 -25 4 -18 6 -8 C8 -15 12 -18 14 -14 C16 -4 12 8 8 16 C4 21 -4 21 -8 16 Z" fill="#bfa67a"/>
+      <!-- Inner Umber Fossil Shadow Depth -->
+      <path d="M-5.5 13 C-8.5 6 -11.5 -3 -10.5 -11 C-9.5 -13 -7 -10 -5.5 -4 C-3.5 -13 -1.5 -19 0 -19 C1.5 -19 3.5 -13 5.5 -4 C7 -10 9.5 -13 10.5 -11 C11.5 -3 8.5 6 5.5 13 C2.5 17 -2.5 17 -5.5 13 Z" fill="#6b5638" opacity="0.72"/>
+      <!-- Warm Ochre Center Basin -->
+      <path d="M-3 10 C-5 4 -6.5 -2 -6 -7 C-4 -3 -2 -10 0 -13 C2 -10 4 -3 6 -7 C6.5 -2 5 4 3 10 C1.5 13 -1.5 13 -3 10 Z" fill="#9c7c4c" opacity="0.65"/>
+      <!-- Scattered Sediment Pebbles -->
+      <circle cx="-15" cy="9" r="1.4" fill="#6b5638"/>
+      <circle cx="14" cy="-6" r="1.6" fill="#5e8263"/>
+      <circle cx="-13" cy="-16" r="1.2" fill="#84764f"/>
+      <circle cx="12" cy="14" r="1.3" fill="#6b5638"/>
     </g>`;
 
   let tracks = '';
-  const sizes = [0.78, 1.05, 0.88, 1.15, 0.82, 0.98];
-  for (let i = 0; i < 11; i++) {
-    const y = 265 + i * 125;
+  const sizes = [0.68, 0.92, 0.76, 0.98, 0.72, 0.86];
+  for (let i = 0; i < 10; i++) {
+    const y = 265 + i * 135;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
-    // Left side: Staggered 2-foot bipedal walking gait (left step, then right step beside it)
-    tracks += theropodPrint(18, y, s1, -10, 1);
-    tracks += theropodPrint(35, y + 58, s2, 8, -1);
-    // Right side: Staggered 4-foot quadrupedal gait (hind + front pairs alternating)
-    tracks += quadPair(780, y + 20, s2, -8);
-    tracks += quadPair(796, y + 80, s1, 10);
+    // Left margin: alternating 2-foot stride (left step + right step beside it)
+    tracks += watercolorTrack(18, y, s1, -12, 1);
+    tracks += watercolorTrack(34, y + 62, s2, 10, -1);
+    // Right margin: alternating 2-foot stride (left step + right step beside it)
+    tracks += watercolorTrack(786, y + 25, s2, -10, 1);
+    tracks += watercolorTrack(802, y + 88, s1, 12, -1);
   }
 
   layer.innerHTML = `
     <svg viewBox="0 0 820 1650" preserveAspectRatio="xMidYMin slice" style="width:100%; height:100%;">
       ${tracks}
-      <g fill="#3b6e4c" opacity="0.22">
-        <path d="M-8 235 Q45 270 115 335 Q55 280 -8 252 Z"/>
-        <ellipse cx="26" cy="256" rx="16" ry="4.5" transform="rotate(28 26 256)"/>
-        <ellipse cx="48" cy="272" rx="18" ry="4.5" transform="rotate(32 48 272)"/>
-        <ellipse cx="70" cy="290" rx="16" ry="4" transform="rotate(35 70 290)"/>
-        <ellipse cx="18" cy="274" rx="15" ry="4" transform="rotate(52 18 274)"/>
-        <ellipse cx="38" cy="292" rx="16" ry="4" transform="rotate(55 38 292)"/>
-      </g>
-      <g fill="#3b6e4c" opacity="0.22" transform="translate(820, 0) scale(-1, 1)">
-        <path d="M-8 235 Q45 270 115 335 Q55 280 -8 252 Z"/>
-        <ellipse cx="26" cy="256" rx="16" ry="4.5" transform="rotate(28 26 256)"/>
-        <ellipse cx="48" cy="272" rx="18" ry="4.5" transform="rotate(32 48 272)"/>
-        <ellipse cx="70" cy="290" rx="16" ry="4" transform="rotate(35 70 290)"/>
-        <ellipse cx="18" cy="274" rx="15" ry="4" transform="rotate(52 18 274)"/>
-        <ellipse cx="38" cy="292" rx="16" ry="4" transform="rotate(55 38 292)"/>
-      </g>
     </svg>
   `;
   container.prepend(layer);
 }
+
 
 
 // Automatically highlights any sub-tab button (.btn / .btn-alt) when clicked
