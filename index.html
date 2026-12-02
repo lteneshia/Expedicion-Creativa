@@ -32,7 +32,7 @@
 
 
     <main>
-             <section id="lab" class="screen active">
+               <section id="lab" class="screen active">
         <div class="control-card">
           <select id="levelSelect" onchange="loadLevel()"></select>
           <div style="margin-top:6px; text-align:center;">
@@ -40,8 +40,9 @@
             <button class="btn btn-alt" onclick="setMode('quiz')">🎯 Field Quiz</button>
           </div>
         </div>
-        <div id="gameArea" class="card"></div>
+        <div id="gameArea" data-home-id="labStageBox" class="card"></div>
       </section>
+
 
       <section id="games" class="screen"></section>
 
