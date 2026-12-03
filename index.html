@@ -17,7 +17,11 @@
 <body>
   <div class="container">
        <header>
-      <div id="paleoCrest"></div>
+            <div id="paleoCrest">
+        <img src="crest.png" alt="Excavación Lingüística Crest"
+          style="width:100%; max-width:420px; height:auto; border-radius:12px; border:2px solid #84764f; box-shadow:0 8px 22px rgba(0,0,0,0.65); margin-bottom:6px; position:relative; z-index:2;" />
+      </div>
+
       <h1>EXCAVACIÓN LINGÜÍSTICA</h1>
       <p>Linguistic Excavation · Paleontology & Spanish Field Blueprint</p>
       <div id="drGreeting" style="margin-top:8px;"></div>
@@ -181,6 +185,15 @@
       if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
     }
 
+       let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
+
+    function toggleSpeechSpeed() {
+      speechRate = speechRate === 1.0 ? 0.75 : 1.0;
+      localStorage.setItem('expedicion_speech_rate', String(speechRate));
+      const el = document.getElementById('speedToggleBadge');
+      if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
+    }
+
     function speak(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -193,11 +206,25 @@
       window.speechSynthesis.speak(u);
     }
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    setTimeout(() => {
-      const el = document.getElementById('speedToggleBadge');
-      if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
-    }, 50);
 
+    function bootExpeditionApp() {
+      const speedEl = document.getElementById('speedToggleBadge');
+      if (speedEl) speedEl.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
+
+      try { if (typeof initDigSite === 'function') initDigSite(); } catch (e) { console.error(e); }
+      try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) { console.error(e); }
+      try { if (typeof renderFieldReportCard === 'function') renderFieldReportCard(); } catch (e) { console.error(e); }
+      try { if (typeof initTracker === 'function') initTracker(); } catch (e) { console.error(e); }
+      try { if (typeof initAcademia === 'function') initAcademia(); } catch (e) { console.error(e); }
+      try { if (typeof initStudio === 'function') initStudio(); } catch (e) { console.error(e); }
+      try { if (typeof injectPaleoDecor === 'function') injectPaleoDecor(); } catch (e) { console.error(e); }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootExpeditionApp);
+    } else {
+      bootExpeditionApp();
+    }
   </script>
 </body>
 </html>
