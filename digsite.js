@@ -62,7 +62,9 @@ function cleanCatTitle(raw) {
 function getCategorySVG(catName) {
   const low = catName.toLowerCase();
   let path = `<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`;
-  if (low.includes('paleo') || low.includes('dino') || low.includes('ciencia') || low.includes('stem'))
+  if (low.includes('review') || low.includes('missed'))
+    path = `<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>`;
+  else if (low.includes('paleo') || low.includes('dino') || low.includes('ciencia') || low.includes('stem'))
     path = `<path d="M14 4l6 6-10 10H4v-6L14 4z"/><path d="M12 6l6 6"/>`;
   else if (low.includes('animal') || low.includes('pet') || low.includes('farm') || low.includes('wild'))
     path = `<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><path d="M12 14c-3.5 0-6 2.5-6 5 0 1.5 1.5 2 3 2h6c1.5 0 3-.5 3-2 0-2.5-2.5-5-6-5z"/>`;
@@ -78,7 +80,7 @@ function getCategorySVG(catName) {
     path = `<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/><path d="M9 21V12h6v9"/>`;
   else if (low.includes('school') || low.includes('alfabeto') || low.includes('contacto'))
     path = `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>`;
-  else if (low.includes('day') || low.includes('time') || low.includes('holiday'))
+  else if (low.includes('day') || low.includes('time') || low.includes('holiday') || low.includes('number'))
     path = `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>`;
   else if (low.includes('weather') || low.includes('sky') || low.includes('nature') || low.includes('landscape') || low.includes('plant'))
     path = `<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>`;
@@ -132,14 +134,21 @@ function setupQuizOrder(modeType) {
 }
 
 function initDigSite() {
+  if (typeof syncMissedReviewCategory === 'function') syncMissedReviewCategory();
   buildUnifiedDecks();
   if (!VOCAB_CATEGORIES[unifiedCat]) unifiedCat = Object.keys(VOCAB_CATEGORIES)[0];
 
   const labDiv = document.getElementById('lab');
   if (!labDiv) return;
 
+  const reviewOption = (typeof REVIEW_DECK_NAME !== 'undefined' && VOCAB_CATEGORIES[REVIEW_DECK_NAME])
+    ? `<optgroup label="Priority Field Review (Auto-Tracked)">
+         <option value="${REVIEW_DECK_NAME}" ${unifiedCat === REVIEW_DECK_NAME ? 'selected' : ''}>Field Review · Missed Specimens (${VOCAB_CATEGORIES[REVIEW_DECK_NAME].length} words)</option>
+       </optgroup>`
+    : '';
+
   const groupedOptions = Object.entries(EXPERTISE_TIERS).map(([tierKey, tier]) => {
-    const matchingCats = Object.keys(VOCAB_CATEGORIES).filter(c => getTierForCategory(c) === tierKey);
+    const matchingCats = Object.keys(VOCAB_CATEGORIES).filter(c => c !== REVIEW_DECK_NAME && getTierForCategory(c) === tierKey);
     if (!matchingCats.length) return '';
     return `<optgroup label="${tier.label}">
       ${matchingCats.map(c => `<option value="${c}" ${c === unifiedCat ? 'selected' : ''}>${cleanCatTitle(c)} (${VOCAB_CATEGORIES[c].length} words)</option>`).join('')}
@@ -155,6 +164,7 @@ function initDigSite() {
         <button type="button" class="btn ${unifiedMode === 'add' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('add')">+ Add Word</button>
       </div>
       <select id="unifiedDeckSelect" style="display:${unifiedMode === 'add' ? 'none' : 'block'}; margin:0;" onchange="changeUnifiedDeck()">
+        ${reviewOption}
         ${groupedOptions}
       </select>
     </div>
@@ -225,6 +235,9 @@ function answerUnifiedQuiz(pickedEn, btnEl) {
   if (isRight) {
     unifiedScore++;
     if (typeof addXP === 'function') addXP(8);
+    if (typeof recordMasteredCheck === 'function') recordMasteredCheck(item.es);
+  } else {
+    if (typeof recordMissedSpecimen === 'function') recordMissedSpecimen(item);
   }
 
   const fb = document.getElementById('digQuizFeedback');
@@ -240,12 +253,10 @@ function answerUnifiedQuiz(pickedEn, btnEl) {
   }
 }
 
-
 function nextUnifiedQuizQuestion() {
   unifiedIdx++;
   renderUnifiedStage();
 }
-
 
 function saveUnifiedCustomWord() {
   let cat = document.getElementById('newWordCat').value;
@@ -282,7 +293,7 @@ function renderUnifiedStage() {
   const iconSvg = getCategorySVG(unifiedCat);
 
   if (unifiedMode === 'add') {
-    const catNames = Object.keys(VOCAB_CATEGORIES);
+    const catNames = Object.keys(VOCAB_CATEGORIES).filter(c => c !== REVIEW_DECK_NAME);
     area.innerHTML = `
       <div style="text-align:left;">
         <h3 style="margin-top:0; color:#176564;">Add New Flashcard Specimen</h3>
@@ -307,7 +318,8 @@ function renderUnifiedStage() {
   }
 
   if (unifiedMode === 'study') {
-    const item = list[unifiedIdx];
+    const item = list[unifiedIdx] || list[0];
+    if (!item) return;
     area.innerHTML = `
       <div style="cursor:pointer;" onclick="flipUnifiedCard()">
         <span style="display:inline-flex; align-items:center; background:#eef4ef; color:#3b6e4c; padding:3px 12px; border-radius:999px; font-size:0.74rem; font-weight:700;">
@@ -316,7 +328,11 @@ function renderUnifiedStage() {
         <div class="es-word" style="margin:14px 0 6px;">${unifiedFlipped ? item.en : item.es}</div>
         <p style="color:#5c635e; font-size:0.82rem; margin:0 0 10px;">${unifiedFlipped ? 'English Translation · Tap to flip' : 'Spanish Term · Tap to flip'}</p>
         ${item.hint ? `<p style="color:#84764f; font-size:0.82rem; margin:0 0 10px;">💡 ${item.hint}</p>` : ''}
-        <button type="button" class="btn btn-alt" onclick="event.stopPropagation(); speak('${item.es.replace(/'/g, "\\'")}')">🔊 Hear Word</button>
+        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-alt" onclick="event.stopPropagation(); speak('${item.es.replace(/'/g, "\\'")}')">🔊 Hear Word</button>
+          <button type="button" class="btn btn-alt" onclick="event.stopPropagation(); checkPronunciation('${item.es.replace(/'/g, "\\'")}')">🎙️ Say It Aloud</button>
+        </div>
+        <div id="speechCheckResult" onclick="event.stopPropagation()"></div>
       </div>
       <div style="margin-top:12px;">
         <button type="button" class="btn btn-alt" onclick="moveUnifiedCard(-1)">⬅️ Prev</button>
@@ -347,7 +363,7 @@ function renderUnifiedStage() {
       if (typeof renderBadges === 'function') renderBadges();
     }
     const endMsg = !passed
-      ? 'Review the flashcards and try for 100%!'
+      ? 'Missed words have been saved to Field Review! Practice them and try for 100%.'
       : !isFullQuiz
         ? '10/10 Quick Burst Mastered! Complete the Full Quiz with 100% to unlock a Vault badge.'
         : (matchedLvl ? 'Badge Unlocked: ' + matchedLvl.badge : '100% Full-Deck Mastery Achieved!');
@@ -361,7 +377,6 @@ function renderUnifiedStage() {
     return;
   }
 
-
   const current = unifiedQuizOrder[unifiedIdx];
   const pool = typeof getMasterVocabPool === 'function' ? getMasterVocabPool() : list;
   const distractors = [...pool].filter(w => w.en !== current.en).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -373,8 +388,7 @@ function renderUnifiedStage() {
     </span>
     <div class="es-word" style="margin:12px 0;">${current.es}</div>
     <button type="button" class="btn btn-alt" style="margin-bottom:8px;" onclick="speak('${current.es.replace(/'/g, "\\'")}')">🔊 Hear Word</button>
-        ${options.map(o => `<button type="button" class="choice-btn" data-en="${o.en.replace(/"/g, '&quot;')}" onclick="answerUnifiedQuiz('${o.en.replace(/'/g, "\\'")}', this)">${o.en}</button>`).join('')}
+    ${options.map(o => `<button type="button" class="choice-btn" data-en="${o.en.replace(/"/g, '&quot;')}" onclick="answerUnifiedQuiz('${o.en.replace(/'/g, "\\'")}', this)">${o.en}</button>`).join('')}
     <div id="digQuizFeedback"></div>
-
   `;
 }
