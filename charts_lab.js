@@ -172,6 +172,10 @@ function renderChartsLab() {
   `;
 }
 
+function normalizeEs(str) {
+  return str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function gradeChartInputs() {
   const data = getActiveChartData();
   let right = 0, total = hiddenIndices.size;
@@ -201,7 +205,4 @@ function gradeChartInputs() {
   document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
 }
 
-
-  if (right > 0 && typeof addXP === 'function') addXP(right * 2);
-  document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
 
