@@ -116,7 +116,7 @@ function nextDynamicTutor() {
   const area = document.getElementById('gameArea');
 
   area.innerHTML = `
-    <div style="background:#ecfdf5; border:1px solid #6ee7b7; padding:10px; border-radius:8px; text-align:left; font-size:0.88rem; margin-bottom:12px;">
+    <div class="alert-rule">
       <strong>♾️ Infinite Dynamic Conjugation Coach (Sentence #${dynamicCount}):</strong><br>
       Every sentence is generated live from your entire vocabulary library! Reshape the verb to match <strong>WHO</strong> is acting and <strong>WHEN</strong> it happens.
     </div>
@@ -144,7 +144,8 @@ function teachChoice(picked) {
   speak(item.fullEs);
 
   box.innerHTML = `
-    <div style="padding:12px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+
       <strong>${isRight ? '✅ ¡Exacto! Great job!' : `💡 Good try! "${picked}" belongs to a different person.`}</strong><br>
       <p style="margin:6px 0;"><strong>Grammar Rule:</strong> ${item.why}</p>
       <p style="margin:6px 0; color:#1b4332;"><strong>Complete Sentence:</strong> "${item.fullEs}"</p>
