@@ -50,7 +50,7 @@ function injectJurassicBackdrop() {
   let leftTracks = '', rightTracks = '';
   const sizes = [0.64, 0.86, 0.72, 0.90, 0.68, 0.82];
   for (let i = 0; i < 6; i++) {
-    const y = 395 + i * 245;
+    const y = 440 + i * 245;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
     leftTracks += watercolorTrack(14, y, s1, -11, 1);
