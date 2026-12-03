@@ -221,3 +221,83 @@ function openStreakModal() {
     </div>
   `;
 }
+const EXPLORER_NAME_KEY = 'expedicion_dr_name';
+
+function getTimeGreeting() {
+  const hr = new Date().getHours();
+  if (hr >= 5 && hr < 12) return { es: "Buenos días", en: "Good Morning", icon: "☀️" };
+  if (hr >= 12 && hr < 18) return { es: "Buenas tardes", en: "Good Afternoon", icon: "🌤️" };
+  return { es: "Buenas noches", en: "Good Evening", icon: "🌙" };
+}
+
+function renderDrGreeting() {
+  const host = document.getElementById('drGreeting');
+  if (!host) return;
+  const rawName = (localStorage.getItem(EXPLORER_NAME_KEY) || '').trim();
+  if (!rawName) {
+    host.innerHTML = '';
+    return;
+  }
+  const drTitle = rawName.toLowerCase().startsWith('dr.') ? rawName : `Dr. ${rawName}`;
+  const g = getTimeGreeting();
+  host.innerHTML = `
+    <div onclick="openWelcomeFieldPassModal()" title="Tap to edit Field Pass name"
+      style="display:inline-block; cursor:pointer; background:rgba(24,27,25,0.68); border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:4px 14px; font-size:0.8rem; color:#f8f5ec;">
+      ${g.icon} <strong style="color:#e6d6b5;">${g.es}, ${drTitle}</strong>
+      <span style="color:#aab192; font-size:0.74rem;"> · ${g.en}, ${drTitle}</span>
+    </div>
+  `;
+}
+
+function saveExplorerFieldPass() {
+  const inp = document.getElementById('fieldPassNameInput');
+  const val = inp ? inp.value.trim() : '';
+  if (!val) {
+    if (inp) inp.focus();
+    return;
+  }
+  localStorage.setItem(EXPLORER_NAME_KEY, val);
+  const modal = document.getElementById('welcomePassOverlay');
+  if (modal) modal.style.display = 'none';
+  renderDrGreeting();
+  if (typeof speak === 'function') speak(`¡Bienvenido, Doctor ${val}!`);
+}
+
+function openWelcomeFieldPassModal() {
+  const existingName = localStorage.getItem(EXPLORER_NAME_KEY) || '';
+  let overlay = document.getElementById('welcomePassOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'welcomePassOverlay';
+    overlay.style.cssText = 'display:flex; position:fixed; inset:0; background:rgba(24,27,25,0.82); backdrop-filter:blur(6px); z-index:2500; align-items:center; justify-content:center; padding:16px;';
+    document.body.appendChild(overlay);
+  }
+
+  overlay.style.display = 'flex';
+  overlay.innerHTML = `
+    <div class="card" style="width:100%; max-width:440px; margin:0; padding:22px 18px; border-top:4px solid #a68a56; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.6);">
+      <div style="display:inline-block; background:#eef4ef; color:#3b6e4c; border:1px solid #a68a56; padding:3px 12px; border-radius:999px; font-size:0.72rem; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">
+        🏛️ OFFICIAL EXPEDITION CREDENTIAL
+      </div>
+      <h2 style="margin:0 0 8px; font-size:1.38rem; color:#176564; line-height:1.25;">
+        ¡Bienvenidos Explorer al sitio de excavación!
+      </h2>
+      <p style="font-size:0.88rem; color:#232624; line-height:1.5; margin:0 0 14px;">
+        Grab your brush and shovel—it’s time to dig up ancient vocabulary and unearth your Spanish skills. Before we issue your official Field Pass, what should we write on your badge? <strong>(¿Cómo te llamas?)</strong>
+      </p>
+      <div style="display:flex; align-items:center; gap:6px; background:#fdf8ee; border:1.5px solid #a68a56; border-radius:12px; padding:4px 12px; margin-bottom:12px;">
+        <span style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.15rem; font-weight:700; color:#176564;">Dr.</span>
+        <input id="fieldPassNameInput" type="text" value="${existingName}" placeholder="Enter your name..."
+          onkeydown="if(event.key==='Enter') saveExplorerFieldPass()"
+          style="border:none; background:transparent; margin:0; padding:8px 4px; font-size:0.95rem; font-weight:600; color:#181b19; box-shadow:none;" />
+      </div>
+      <button type="button" class="btn" style="width:100%; padding:10px 16px; font-size:0.9rem;" onclick="saveExplorerFieldPass()">
+        🪪 Issue Official Field Pass
+      </button>
+    </div>
+  `;
+  setTimeout(() => {
+    const inp = document.getElementById('fieldPassNameInput');
+    if (inp) inp.focus();
+  }, 60);
+}
