@@ -13,11 +13,13 @@ function initAcademia() {
   acadDiv.innerHTML = `
     <div class="control-card">
       <h2 style="margin:0 0 8px; text-align:center;">📚 The Codex · Reference Guide</h2>
-      <div style="display:flex; gap:6px; justify-content:center;">
-        <button type="button" id="btnAcadAlpha" class="btn active-sub" style="flex:1; margin:0; padding:8px 6px; white-space:nowrap;" onclick="showAcadView('alpha')">🔤 ABC</button>
-        <button type="button" id="btnAcadNum" class="btn btn-alt" style="flex:1; margin:0; padding:8px 6px; white-space:nowrap;" onclick="showAcadView('num')">🔢 123</button>
-        <button type="button" id="btnAcadVerbs" class="btn btn-alt" style="flex:1; margin:0; padding:8px 6px; white-space:nowrap;" onclick="showAcadView('verbs')">📊 Verbs</button>
+           <div style="display:flex; gap:5px; justify-content:center;">
+        <button type="button" id="btnAcadAlpha" class="btn active-sub" style="flex:1; margin:0; padding:8px 4px; font-size:0.75rem; white-space:nowrap;" onclick="showAcadView('alpha')">🔤 ABC</button>
+        <button type="button" id="btnAcadNum" class="btn btn-alt" style="flex:1; margin:0; padding:8px 4px; font-size:0.75rem; white-space:nowrap;" onclick="showAcadView('num')">🔢 123</button>
+        <button type="button" id="btnAcadCal" class="btn btn-alt" style="flex:1; margin:0; padding:8px 4px; font-size:0.75rem; white-space:nowrap;" onclick="showAcadView('days')">📅 Calendar</button>
+        <button type="button" id="btnAcadVerbs" class="btn btn-alt" style="flex:1; margin:0; padding:8px 4px; font-size:0.75rem; white-space:nowrap;" onclick="showAcadView('verbs')">📊 Verbs</button>
       </div>
+
     </div>
 
     <div id="acadChartsView"></div>
