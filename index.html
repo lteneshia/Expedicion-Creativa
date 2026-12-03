@@ -167,6 +167,7 @@
       if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
       if (id === 'trophies') renderBadges();
+      if (typeof renderFieldReportCard === 'function') renderFieldReportCard();
       if (id === 'encyclopedia' && typeof initEncyclopedia === 'function') initEncyclopedia();
     }
 
