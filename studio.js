@@ -154,9 +154,11 @@ function translateAndAnimateInline() {
   currentEnglishScene = story.enText.replace(/\{(\d+)\}/g, (_, n) => chosen.at(Number(n)).en.toLowerCase());
   translatedSpanishScene = story.esText.replace(/\{(\d+)\}/g, (_, n) => chosen.at(Number(n)).es);
   renderBilingualPanels("Bilingual Story", currentEnglishScene, translatedSpanishScene, true);
+  if (typeof completeDailyQuest === 'function') completeDailyQuest('q_story');
   if (typeof playAnimatedStage === 'function') playAnimatedStage(currentEnglishScene, translatedSpanishScene);
   document.getElementById('scriptOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
 
 function readNotebook() {
   if (!translatedSpanishScene) return;
