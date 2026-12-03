@@ -204,4 +204,4 @@ function gradeChartInputs() {
 
   if (right > 0 && typeof addXP === 'function') addXP(right * 2);
   document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
-}
+
