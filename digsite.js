@@ -204,15 +204,47 @@ function moveUnifiedCard(dir) {
   renderUnifiedStage();
 }
 
-function answerUnifiedQuiz(pickedEn) {
+function answerUnifiedQuiz(pickedEn, btnEl) {
+  if (document.getElementById('quizNextBtn')) return; // Prevent double-taps
   const item = unifiedQuizOrder[unifiedIdx];
-  if (pickedEn === item.en) {
+  const isRight = pickedEn === item.en;
+  speak(item.es);
+
+  document.querySelectorAll('#gameArea .choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.en === item.en) {
+      b.style.background = '#eef4ef';
+      b.style.borderColor = '#3b6e4c';
+      b.style.fontWeight = '700';
+    } else if (b === btnEl && !isRight) {
+      b.style.background = '#fdf8ee';
+      b.style.borderColor = '#d97706';
+    }
+  });
+
+  if (isRight) {
     unifiedScore++;
     if (typeof addXP === 'function') addXP(8);
   }
+
+  const fb = document.getElementById('digQuizFeedback');
+  if (fb) {
+    fb.innerHTML = `
+      <div style="margin-top:10px; padding:10px 12px; border-radius:12px; background:${isRight ? '#eef4ef' : '#fdf8ee'}; border:1px solid ${isRight ? '#3b6e4c' : '#a68a56'}; text-align:left; font-size:0.86rem;">
+        <strong>${isRight ? '✅ Correct! (+8 XP)' : '❌ Not quite!'}</strong><br>
+        <span style="color:#176564;"><strong>${item.es}</strong> = <strong>${item.en}</strong></span>
+        <div style="text-align:center; margin-top:8px;">
+          <button type="button" id="quizNextBtn" class="btn" onclick="nextUnifiedQuizQuestion()">Next Question ➡️</button>
+        </div>
+      </div>`;
+  }
+}
+
+function nextUnifiedQuizQuestion() {
   unifiedIdx++;
   renderUnifiedStage();
 }
+
 
 function saveUnifiedCustomWord() {
   let cat = document.getElementById('newWordCat').value;
@@ -336,6 +368,8 @@ function renderUnifiedStage() {
     </span>
     <div class="es-word" style="margin:12px 0;">${current.es}</div>
     <button type="button" class="btn btn-alt" style="margin-bottom:8px;" onclick="speak('${current.es.replace(/'/g, "\\'")}')">🔊 Hear Word</button>
-    ${options.map(o => `<button type="button" class="choice-btn" onclick="answerUnifiedQuiz('${o.en.replace(/'/g, "\\'")}')">${o.en}</button>`).join('')}
+        ${options.map(o => `<button type="button" class="choice-btn" data-en="${o.en.replace(/"/g, '&quot;')}" onclick="answerUnifiedQuiz('${o.en.replace(/'/g, "\\'")}', this)">${o.en}</button>`).join('')}
+    <div id="digQuizFeedback"></div>
+
   `;
 }
