@@ -100,32 +100,18 @@ function renderFossilDig() {
   const maxBrushes = 6;
   const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split('');
 
-  let solved = true;
-  const display = digWord.es.split('').map(ch => {
-    if (!/[a-záéíóúüñ]/i.test(ch)) return ch;
-    if (digGuessed.has(normChar(ch))) return ch;
-    solved = false;
-    return "_";
-  }).join(' ');
+   let solved = true;
+  const wordBlocks = digWord.es.split(' ').map(word => {
+    const chars = word.split('').map(ch => {
+      if (!/[a-záéíóúüñ]/i.test(ch)) return ch;
+      if (digGuessed.has(normChar(ch))) return ch;
+      solved = false;
+      return "_";
+    }).join(' ');
+    return `<span style="display:inline-block; margin:2px 10px; white-space:nowrap;">${chars}</span>`;
+  }).join('');
+      ${lost ? digWord.es : wordBlocks}
 
-  const lost = digWrong >= maxBrushes;
-  if (solved) {
-    updateGameStreak(true);
-    if (typeof addXP === 'function') addXP(8);
-    speak(digWord.es);
-  } else if (lost) {
-    updateGameStreak(false);
-  }
-
-  area.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-      <span style="background:#eef4ef; color:#3b6e4c; padding:3px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">🦴 Fossil Dig · ${digWord.cat}</span>
-      <span style="font-size:0.82rem; font-weight:700; color:#84764f;">Brushes: ${"🖌️".repeat(Math.max(0, maxBrushes - digWrong)) || "💔"}</span>
-    </div>
-    <p style="color:#5c635e; margin:4px 0; font-size:0.88rem;">Unearth the Spanish term for:</p>
-    <h3 style="color:#176564; font-size:1.25rem; margin:4px 0 10px;">"${digWord.en}"</h3>
-    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.95rem; font-weight:700; letter-spacing:4px; color:#232624; margin:10px 0; padding:12px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5);">
-      ${lost ? digWord.es : display}
     </div>
     ${(solved || lost) ? `
       <div style="padding:10px; border-radius:12px; background:${solved ? '#eef4ef' : '#fdf8ee'}; border:1px solid #a68a56; margin:10px 0;">
