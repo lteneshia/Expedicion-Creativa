@@ -8,7 +8,8 @@ const EXPERTISE_TIERS = {
       "🎨 Pure Colors",
       "📅 Days, Colors & Numbers",
       "⏰ Time, Days & Weather",
-      "🎉 Holidays & Celebrations"
+      "🎉 Holidays & Celebrations", 
+      "🔷 Shapes & Geometry"
     ]
   },
   learner: {
@@ -25,7 +26,8 @@ const EXPERTISE_TIERS = {
       "🧍 Parts of the Body",
       "🛁 Bathroom & Hygiene",
       "📦 Everyday Objects",
-      "⚽ Things to Do & Hobbies"
+      "⚽ Things to Do & Hobbies",
+      "🚗 Vehicles & Transportation"
     ]
   },
   advanced: {
@@ -47,7 +49,9 @@ const EXPERTISE_TIERS = {
       "Ciencia, Tecnología y STEM",
       "Cine, Libros y Narrativa (Story & Film)",
       "✝️ Faith & God",
-      "🌿 Plants, Liquids & Extras"
+      "🌿 Plants, Liquids & Extras",
+      "🦖 Paleontology & Science",
+      "📍 Prepositions & Locations"
     ]
   }
 };
@@ -93,11 +97,13 @@ function initDigSite() {
 
   labDiv.innerHTML = `
     <div class="control-card">
-      <div style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-bottom:8px;">
-        <button class="btn ${unifiedMode === 'study' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('study')">🃏 Study Flashcards</button>
+         <div style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-bottom:8px;">
+        <button class="btn ${unifiedMode === 'study' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('study')">🃏 Flashcards</button>
+        <button class="btn ${unifiedMode === 'quick' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('quick')">⚡ Quick 10 Quiz</button>
         <button class="btn ${unifiedMode === 'quiz' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('quiz')">🎯 Full-Deck Quiz</button>
         <button class="btn ${unifiedMode === 'add' ? 'active-sub' : 'btn-alt'}" onclick="switchDigMode('add')">➕ Add Word</button>
       </div>
+
       <select id="unifiedDeckSelect" style="display:${unifiedMode === 'add' ? 'none' : 'block'}; margin:0;" onchange="changeUnifiedDeck()">
         ${groupedOptions}
       </select>
