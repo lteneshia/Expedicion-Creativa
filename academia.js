@@ -26,7 +26,8 @@ function initAcademia() {
       <p style="text-align:center; font-size:0.82rem; color:#5c635e; margin:4px 0 10px;">
         Tap any exhibit plate below to open its full conjugation guide:
       </p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px;">
+           <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+
         ${verbList.length ? verbList.map((v, idx) => {
           const shortTitle = v.title.replace(/^\d+\.\s*/, '').split('(')[0].trim();
           const subTag = (v.title.match(/\(([^)]+)\)/) || ['', 'Grammar Guide'])[1];
