@@ -80,7 +80,8 @@ function checkDynamicSentence() {
   }
   speak(currentBuildItem.fullEs);
   fb.innerHTML = `
-    <div style="padding:10px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+
       <strong>${isRight ? '✅ ¡Perfecto!' : '💡 Almost! Here is the exact order:'}</strong><br>
       <p style="margin:6px 0; color:#1b4332;"><strong>Correct Spanish:</strong> "${currentBuildItem.fullEs}"</p>
       <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${currentBuildItem.rule}</p>
@@ -95,7 +96,7 @@ function startGenderAndALab() {
   const area = document.getElementById('gameArea');
 
   area.innerHTML = `
-    <div style="background:#eff6ff; border:1px solid #93c5fd; padding:10px; border-radius:8px; text-align:left; font-size:0.85rem; margin-bottom:12px;">
+    <div class="alert-rule">
       <strong>⚖️ Rule 1 — El vs. La (The):</strong> Most words ending in <strong>-o</strong> use <strong>El</strong> (masculine), and words ending in <strong>-a</strong> use <strong>La</strong> (feminine). <em>Watch out for tricky rule-breakers like el día, el agua, la mano, and la foto!</em><br><br>
       <strong>➡️ Rule 2 — Using "a" (to / at):</strong><br>
       • <strong>a + el = al</strong> (Voy <strong>al</strong> parque = I go to the park)<br>
@@ -127,7 +128,8 @@ function checkGenderChoice(picked) {
   speak(`${genderItem.fullEs}. Voy ${toPhrase}.`);
 
   document.getElementById('genderFeedback').innerHTML = `
-    <div style="padding:10px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+
       <strong>${isRight ? '✅ Spot on!' : `💡 It's actually "${genderItem.fullEs}"!`}</strong><br>
       <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${reason}</p>
       <p style="margin:6px 0; font-size:0.88rem; color:#1b4332;"><strong>With "a" (to/at):</strong> Voy <strong>${toPhrase}</strong> (I go to the ${genderItem.en.replace(/^the\s+/i, '').toLowerCase()}).</p>
@@ -158,7 +160,7 @@ function startPersonalALab() {
   personalAItem = { needsA, esClean, enClean, answer, fullEs, chosenCat };
 
   document.getElementById('gameArea').innerHTML = `
-    <div style="background:#fdf4ff; border:1px solid #e879f9; padding:10px; border-radius:8px; text-align:left; font-size:0.85rem; margin-bottom:12px;">
+    <div class="alert-rule">
       <strong>👤 What is the Spanish "Personal a"?</strong><br>
       When the action happens to a <strong>person</strong> or a <strong>pet</strong>, Spanish puts <strong>"a"</strong> before them (even though English doesn't!):<br>
       • <strong>Person/Pet:</strong> Yo veo <strong>a</strong> mi mamá / Yo veo <strong>al</strong> doctor (<em>a + el = al</em>) / Yo veo <strong>a la</strong> maestra.<br>
@@ -182,7 +184,8 @@ function checkPersonalAChoice(pickedA) {
   speak(personalAItem.fullEs);
 
   document.getElementById('personalAFeedback').innerHTML = `
-    <div style="padding:10px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+
       <strong>${isRight ? '✅ ¡Exacto!' : `💡 Good try! Here is the rule:`}</strong><br>
       <p style="margin:6px 0; font-size:0.88rem;"><strong>Complete Sentence:</strong> "${personalAItem.fullEs}"</p>
       <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${personalAItem.why}</p>
