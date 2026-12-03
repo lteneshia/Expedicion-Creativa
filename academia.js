@@ -23,25 +23,81 @@ function initAcademia() {
     <div id="acadChartsView"></div>
 
     <div id="acadVerbView" style="display:none; text-align:left;">
-      ${verbList.length ? verbList.map(v => `
-        <div class="card" style="text-align:left; margin-bottom:12px;">
-          <h3 style="margin-top:0; color:#176564; font-family:'Cormorant Garamond', Georgia, serif; font-size:1.25rem;">${v.title}</h3>
-          <p style="font-size:0.86rem; color:#484631; background:#fdf8ee; border-left:3px solid #a68a56; padding:8px 12px; border-radius:8px;">💡 ${v.rule}</p>
-          <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
-            ${v.rows.map(r => `
-              <tr style="border-bottom:1px solid rgba(166,138,86,0.22);">
-                <td style="padding:8px 6px; font-weight:700; color:#176564; width:40%;">
-                  ${r[0]} <button type="button" class="btn btn-alt" style="padding:2px 7px; font-size:0.72rem;" onclick="speak('${r[0].replace(/'/g, "\\'")}')">🔊</button>
-                </td>
-                <td style="padding:8px 6px; color:#232624;">${r[1]}</td>
-              </tr>`).join('')}
-          </table>
-        </div>`).join('') : '<div class="card">Verb charts are loading—please check that verbs_extra.js is uploaded.</div>'}
+      <p style="text-align:center; font-size:0.82rem; color:#5c635e; margin:4px 0 10px;">
+        Tap any exhibit plate below to open its full conjugation guide:
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px;">
+        ${verbList.length ? verbList.map((v, idx) => {
+          const shortTitle = v.title.replace(/^\d+\.\s*/, '').split('(')[0].trim();
+          const subTag = (v.title.match(/\(([^)]+)\)/) || ['', 'Grammar Guide'])[1];
+          const shortSummary = v.rule.length > 68 ? v.rule.slice(0, 65).trim() + '...' : v.rule;
+          return `
+            <div class="card" onclick="openVerbModal(${idx})"
+              style="margin-top:0; padding:14px 12px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; transition:transform 0.15s ease;">
+              <div>
+                <span style="display:inline-block; background:#eef4ef; color:#3b6e4c; padding:2px 8px; border-radius:999px; font-size:0.66rem; font-weight:700; margin-bottom:5px;">
+                  Plate ${idx + 1} · ${subTag}
+                </span>
+                <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.12rem; font-weight:700; color:#176564; line-height:1.2; margin-bottom:5px;">
+                  ${shortTitle}
+                </div>
+                <p style="font-size:0.76rem; color:#5c635e; line-height:1.35; margin:0;">
+                  ${shortSummary}
+                </p>
+              </div>
+              <div style="margin-top:8px; font-size:0.72rem; font-weight:700; color:#84764f;">
+                Open Guide →
+              </div>
+            </div>`;
+        }).join('') : '<div class="card">Verb charts are loading—please check that verbs_extra.js is uploaded.</div>'}
+      </div>
+    </div>
+
+    <!-- Smithsonian Modal Pop-Up for Verb Teachings -->
+    <div id="verbModalOverlay" onclick="if(event.target===this) closeVerbModal()"
+      style="display:none; position:fixed; inset:0; background:rgba(24,27,25,0.72); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:16px;">
+      <div id="verbModalBox" class="card"
+        style="width:100%; max-width:540px; max-height:82vh; overflow-y:auto; margin:0; text-align:left; padding:20px 18px; border-top:4px solid #a68a56; box-shadow:0 20px 50px rgba(0,0,0,0.55);">
+      </div>
     </div>
   `;
 
   if (typeof chartTopic !== 'undefined') chartTopic = 'alpha';
   if (typeof renderChartsLab === 'function') renderChartsLab();
+}
+
+function openVerbModal(idx) {
+  const v = (typeof VERB_CHARTS !== 'undefined') ? VERB_CHARTS[idx] : null;
+  const overlay = document.getElementById('verbModalOverlay');
+  const box = document.getElementById('verbModalBox');
+  if (!v || !overlay || !box) return;
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;">
+      <h3 style="margin:0; color:#176564; font-family:'Cormorant Garamond', Georgia, serif; font-size:1.35rem; line-height:1.2;">
+        ${v.title}
+      </h3>
+      <button type="button" class="btn btn-alt" style="margin:0; padding:4px 10px; font-size:0.78rem; flex-shrink:0;" onclick="closeVerbModal()">✕ Close</button>
+    </div>
+    <p style="font-size:0.86rem; color:#484631; background:#fdf8ee; border-left:3px solid #a68a56; padding:9px 12px; border-radius:8px; margin:8px 0 12px; line-height:1.45;">
+      💡 ${v.rule}
+    </p>
+    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+      ${v.rows.map(r => `
+        <tr style="border-bottom:1px solid rgba(166,138,86,0.22);">
+          <td style="padding:8px 6px; font-weight:700; color:#176564; width:44%;">
+            ${r[0]} <button type="button" class="btn btn-alt" style="padding:2px 7px; font-size:0.72rem; margin-left:3px;" onclick="speak('${r[0].replace(/'/g, "\\'")}')">🔊</button>
+          </td>
+          <td style="padding:8px 6px; color:#232624;">${r[1]}</td>
+        </tr>`).join('')}
+    </table>
+  `;
+  overlay.style.display = 'flex';
+}
+
+function closeVerbModal() {
+  const overlay = document.getElementById('verbModalOverlay');
+  if (overlay) overlay.style.display = 'none';
 }
 
 function showAcadView(view) {
