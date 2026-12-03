@@ -119,13 +119,18 @@ function initDigSite() {
   renderUnifiedStage();
 }
 
+function setupQuizOrder(modeType) {
+  const shuffled = [...(VOCAB_CATEGORIES[unifiedCat] || [])].sort(() => Math.random() - 0.5);
+  unifiedQuizOrder = modeType === 'quick' ? shuffled.slice(0, 10) : shuffled;
+}
+
 function switchDigMode(m) {
   unifiedMode = m;
   unifiedIdx = 0;
   unifiedFlipped = false;
   unifiedScore = 0;
-  if (m === 'quiz') {
-    unifiedQuizOrder = [...(VOCAB_CATEGORIES[unifiedCat] || [])].sort(() => Math.random() - 0.5);
+  if (m === 'quiz' || m === 'quick') {
+    setupQuizOrder(m);
   }
   initDigSite();
 }
@@ -135,11 +140,12 @@ function changeUnifiedDeck() {
   unifiedIdx = 0;
   unifiedFlipped = false;
   unifiedScore = 0;
-  if (unifiedMode === 'quiz') {
-    unifiedQuizOrder = [...(VOCAB_CATEGORIES[unifiedCat] || [])].sort(() => Math.random() - 0.5);
+  if (unifiedMode === 'quiz' || unifiedMode === 'quick') {
+    setupQuizOrder(unifiedMode);
   }
   renderUnifiedStage();
 }
+
 
 function flipUnifiedCard() { unifiedFlipped = !unifiedFlipped; renderUnifiedStage(); }
 function moveUnifiedCard(dir) {
@@ -246,20 +252,28 @@ function renderUnifiedStage() {
   }
 
   // FULL-DECK QUIZ MODE (Tests every single word in the selected deck!)
+  // QUIZ ENGINE (Handles both 'quick' 10-word burst & 'quiz' full-deck)
+  const isFullQuiz = unifiedMode === 'quiz';
   if (unifiedIdx >= unifiedQuizOrder.length) {
     const passed = unifiedScore === unifiedQuizOrder.length;
     const matchedLvl = typeof LEVELS !== 'undefined' ? LEVELS.find(l => l.title.includes(unifiedCat)) : null;
-    if (passed && matchedLvl && !badges.includes(matchedLvl.badge)) {
+    if (isFullQuiz && passed && matchedLvl && !badges.includes(matchedLvl.badge)) {
       badges.push(matchedLvl.badge);
       localStorage.setItem('expedicion_badges', JSON.stringify(badges));
       if (typeof renderBadges === 'function') renderBadges();
     }
+    const endMsg = !passed
+      ? 'Review the flashcards and try for 100%!'
+      : !isFullQuiz
+        ? '⚡ 10/10 Quick Burst Mastered! Take the Full-Deck Quiz for 100% to unlock a Vault badge.'
+        : (matchedLvl ? '🎉 Badge Unlocked: ' + matchedLvl.badge : '🎉 100% Full-Deck Mastery Achieved!');
+
     area.innerHTML = `
-      <h3 style="color:#176564; font-size:1.3rem;">🎯 Deck Quiz Complete!</h3>
+      <h3 style="color:#176564; font-size:1.3rem;">${isFullQuiz ? '🎯 Full-Deck Quiz' : '⚡ Quick 10 Quiz'} Complete!</h3>
       <p style="font-size:1.05rem; font-weight:600;">Score: ${unifiedScore} / ${unifiedQuizOrder.length} words</p>
-      <p style="color:#5c635e; font-size:0.9rem;">${passed ? (matchedLvl ? '🎉 Badge Unlocked: ' + matchedLvl.badge : '🎉 100% Mastery Achieved!') : 'Review the flashcards and try for 100%!'}</p>
+      <p style="color:#5c635e; font-size:0.9rem;">${endMsg}</p>
       <button class="btn btn-alt" onclick="switchDigMode('study')">🃏 Back to Flashcards</button>
-      <button class="btn" onclick="switchDigMode('quiz')">🔄 Retake Quiz</button>`;
+      <button class="btn" onclick="switchDigMode('${unifiedMode}')">🔄 Retake Quiz</button>`;
     return;
   }
 
@@ -270,7 +284,7 @@ function renderUnifiedStage() {
 
   area.innerHTML = `
     <span style="display:inline-block; background:#fdf8ee; color:#84764f; border:1px solid #a68a56; padding:3px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">
-      Full-Deck Quiz · Question ${unifiedIdx + 1} of ${unifiedQuizOrder.length}
+      ${isFullQuiz ? '🎯 Full-Deck Quiz' : '⚡ Quick 10 Quiz'} · Question ${unifiedIdx + 1} of ${unifiedQuizOrder.length}
     </span>
     <div class="es-word" style="margin:12px 0;">${current.es}</div>
     <button class="btn btn-alt" style="margin-bottom:8px;" onclick="speak('${current.es.replace(/'/g, "\\'")}')">🔊 Hear Word</button>
