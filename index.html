@@ -76,7 +76,8 @@
   <script src="encyclopedia.js"></script>
   <script src="games_extra.js"></script>
   <script src="drills_extra.js"></script>
-  <script src="streak.js"></script>
+  <script src="streak.js?v=2"></script>
+
   <script src="decor.js"></script>
   <script>
     let badges = JSON.parse(localStorage.getItem('expedicion_badges') || '[]');
@@ -135,28 +136,7 @@
       `;
     }
 
-    function initTracker() {
-      const today = new Date().toDateString();
-      let stats = JSON.parse(localStorage.getItem('expedicion_stats') || `{"streak":1,"lastDate":"${today}","xp":0,"xpDate":"${today}"}`);
-      if (stats.lastDate !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
-        stats.streak = (stats.lastDate === yesterday) ? stats.streak + 1 : 1;
-        stats.lastDate = today;
-      }
-      if (stats.xpDate !== today) { stats.xp = 0; stats.xpDate = today; }
-      localStorage.setItem('expedicion_stats', JSON.stringify(stats));
-      document.getElementById('streakBadge').innerText = `Streak: ${stats.streak} Day${stats.streak > 1 ? 's' : ''}`;
-      document.getElementById('xpBadge').innerText = `Research XP: ${stats.xp}`;
-    }
-
-    function addXP(pts) {
-      const today = new Date().toDateString();
-      let stats = JSON.parse(localStorage.getItem('expedicion_stats') || `{"streak":1,"lastDate":"${today}","xp":0,"xpDate":"${today}"}`);
-      stats.xp += pts;
-      localStorage.setItem('expedicion_stats', JSON.stringify(stats));
-      document.getElementById('xpBadge').innerText = `Research XP: ${stats.xp}`;
-    }
-
+   
     function activateStageBox(sectionId, fallbackId) {
       document.querySelectorAll('#gameArea').forEach(el => {
         if (!el.closest(`#${sectionId}`)) el.id = el.dataset.homeId || 'idleStage';
