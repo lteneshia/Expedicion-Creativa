@@ -60,6 +60,7 @@ function nextDynamicBuilder() {
     <div style="margin-top:12px;">
       <button class="btn btn-alt" onclick="builtWords=[]; document.getElementById('builtLine').innerText=''; document.querySelectorAll('#gameArea button').forEach(b=>{b.disabled=false;b.style.opacity='1';})">↩️ Reset</button>
       <button class="btn" onclick="checkDynamicSentence()">✅ Check & Teach</button>
+      <button type="button" class="btn btn-alt" onclick="nextDynamicBuilder()">⏭️ Skip</button>
     </div>
     <div id="builderFeedback" style="margin-top:10px; text-align:left;"></div>`;
 }
@@ -102,6 +103,7 @@ function startGenderAndALab() {
     <p style="color:#475569;">(${genderItem.en})</p>
     <button class="btn" onclick="checkGenderChoice('el')">El (${genderItem.word})</button>
     <button class="btn" onclick="checkGenderChoice('la')">La (${genderItem.word})</button>
+    <div style="margin-top:8px;"><button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startGenderAndALab()">⏭️ Skip Word</button></div>
     <div id="genderFeedback" style="margin-top:12px; text-align:left;"></div>`;
 }
 
@@ -159,6 +161,7 @@ function startPersonalALab() {
     <button class="btn" onclick="checkPersonalA('al')">al (a + el)</button>
     <button class="btn" onclick="checkPersonalA('a la')">a la</button>
     <button class="btn btn-alt" onclick="checkPersonalA('(no \'a\' needed)')">No "a" needed</button>
+    <div style="margin-top:8px;"><button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startPersonalALab()">⏭️ Skip Sentence</button></div>
     <div id="personalAFeedback" style="margin-top:12px; text-align:left;"></div>`;
 }
 
