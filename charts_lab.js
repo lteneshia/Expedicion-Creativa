@@ -27,9 +27,10 @@ const NUM_CHART = [
   { key: "14", ans: "catorce", hint: "14" }, { key: "15", ans: "quince", hint: "15" },
   { key: "16", ans: "dieciséis", hint: "16" }, { key: "17", ans: "diecisiete", hint: "17" },
   { key: "18", ans: "dieciocho", hint: "18" }, { key: "19", ans: "diecinueve", hint: "19" },
-  { key: "20", ans: "veinte", hint: "20" }, { key: "21", ans: "veintiuno", hint: "21 (one word!)" },
-  { key: "25", ans: "veinticinco", hint: "25" }, { key: "30", ans: "treinta", hint: "30" },
-  { key: "35", ans: "treinta y cinco", hint: "35 (30 + y + 5)" }, { key: "40", ans: "cuarenta", hint: "40" },
+  { key: "20", ans: "veinte", hint: "20" }, { key: "21", ans: "veintiuno", hint: "21 (1 merged word!)" },
+  { key: "22", ans: "veintidós", hint: "22 (1 merged word!)" }, { key: "25", ans: "veinticinco", hint: "25 (1 merged word!)" },
+  { key: "30", ans: "treinta", hint: "30" }, { key: "35", ans: "treinta y cinco", hint: "35 (3 words: 30 + y + 5)" },
+  { key: "40", ans: "cuarenta", hint: "40" }, { key: "42", ans: "cuarenta y dos", hint: "42 (3 words: 40 + y + 2)" },
   { key: "50", ans: "cincuenta", hint: "50" }, { key: "60", ans: "sesenta", hint: "60" },
   { key: "70", ans: "setenta", hint: "70" }, { key: "80", ans: "ochenta", hint: "80" },
   { key: "90", ans: "noventa", hint: "90" }, { key: "100", ans: "cien", hint: "100" },
@@ -54,13 +55,21 @@ function renderChartsLab() {
     data.forEach((_, i) => hiddenIndices.add(i));
   }
 
+  const numRuleCard = chartTopic === 'num' ? `
+    <div style="background:#fdf8ee; border:1px solid rgba(166,138,86,0.45); border-left:3px solid #a68a56; border-radius:12px; padding:10px 12px; margin-bottom:12px; text-align:left; font-size:0.83rem; line-height:1.45; color:#232624;">
+      <strong style="color:#176564;">📐 Field Rule: 20s vs. 30s & Beyond</strong><br>
+      • <strong>21–29 (Merged into 1 Word):</strong> Drop the <em>-e</em> in <em>veinte</em>, add <strong>-i-</strong>, and fuse it together → <strong>veintiuno</strong> (21), <strong>veintidós</strong> (22), <strong>veinticinco</strong> (25).<br>
+      • <strong>31–99 (3 Separate Words with "y"):</strong> Keep the tens, <strong>y</strong> ("and"), and ones separate → <strong>treinta y uno</strong> (31), <strong>treinta y dos</strong> (32), <strong>cuarenta y dos</strong> (42).
+    </div>` : '';
+
   box.innerHTML = `
     <div class="card" style="padding:16px 14px;">
       <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px;">
-        <button class="btn ${chartDifficulty === 'study' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='study'; renderChartsLab()">👀 Study</button>
-        <button class="btn ${chartDifficulty === 'some' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='some'; renderChartsLab()">🧩 Practice</button>
-        <button class="btn ${chartDifficulty === 'empty' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='empty'; renderChartsLab()">🏆 Fluency</button>
+        <button type="button" class="btn ${chartDifficulty === 'study' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='study'; renderChartsLab()">👀 Study</button>
+        <button type="button" class="btn ${chartDifficulty === 'some' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='some'; renderChartsLab()">🧩 Practice</button>
+        <button type="button" class="btn ${chartDifficulty === 'empty' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='empty'; renderChartsLab()">🏆 Fluency</button>
       </div>
+      ${numRuleCard}
       <p style="font-size:0.84rem; color:#5c635e; margin:0 0 12px;">
         ${chartDifficulty === 'study' ? 'Tap 🔊 on any tile to hear its Spanish pronunciation!' : 'Type the Spanish spelling for the hidden tiles (accents optional!), then tap Check Answers:'}
       </p>
@@ -75,14 +84,14 @@ function renderChartsLab() {
                 <div id="res_${i}" style="font-size:0.78rem; margin-top:4px; font-weight:700;"></div>
               ` : `
                 <div style="font-size:0.94rem; font-weight:600; color:#232624; margin-top:2px;">${item.ans}
-                  <button class="btn btn-alt" style="padding:2px 6px; font-size:0.72rem; margin:0 0 0 4px;" onclick="speak('${item.ans.replace(/'/g, "\\'")}')">🔊</button>
+                  <button type="button" class="btn btn-alt" style="padding:2px 6px; font-size:0.72rem; margin:0 0 0 4px;" onclick="speak('${item.ans.replace(/'/g, "\\'")}')">🔊</button>
                 </div>
                 <div style="font-size:0.74rem; color:#6b706c;">${item.hint}</div>
               `}
             </div>`;
         }).join('')}
       </div>
-      ${chartDifficulty !== 'study' ? `<div style="margin-top:14px;"><button class="btn" onclick="gradeChartInputs()">✅ Check Answers</button></div>` : ''}
+      ${chartDifficulty !== 'study' ? `<div style="margin-top:14px;"><button type="button" class="btn" onclick="gradeChartInputs()">✅ Check Answers</button></div>` : ''}
       <div id="chartSummary" style="margin-top:10px; font-weight:700; color:#176564;"></div>
     </div>
   `;
