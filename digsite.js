@@ -205,7 +205,7 @@ function moveUnifiedCard(dir) {
 }
 
 function answerUnifiedQuiz(pickedEn, btnEl) {
-  if (document.getElementById('quizNextBtn')) return; // Prevent double-taps
+  if (document.getElementById('quizNextBtn')) return;
   const item = unifiedQuizOrder[unifiedIdx];
   const isRight = pickedEn === item.en;
   speak(item.es);
@@ -213,12 +213,12 @@ function answerUnifiedQuiz(pickedEn, btnEl) {
   document.querySelectorAll('#gameArea .choice-btn').forEach(b => {
     b.disabled = true;
     if (b.dataset.en === item.en) {
-      b.style.background = '#eef4ef';
-      b.style.borderColor = '#3b6e4c';
+      b.style.background = '#dcfce7';
+      b.style.borderColor = '#16a34a';
       b.style.fontWeight = '700';
     } else if (b === btnEl && !isRight) {
-      b.style.background = '#fdf8ee';
-      b.style.borderColor = '#d97706';
+      b.style.background = '#fef3c7';
+      b.style.borderColor = '#f59e0b';
     }
   });
 
@@ -230,15 +230,16 @@ function answerUnifiedQuiz(pickedEn, btnEl) {
   const fb = document.getElementById('digQuizFeedback');
   if (fb) {
     fb.innerHTML = `
-      <div style="margin-top:10px; padding:10px 12px; border-radius:12px; background:${isRight ? '#eef4ef' : '#fdf8ee'}; border:1px solid ${isRight ? '#3b6e4c' : '#a68a56'}; text-align:left; font-size:0.86rem;">
-        <strong>${isRight ? '✅ Correct! (+8 XP)' : '❌ Not quite!'}</strong><br>
-        <span style="color:#176564;"><strong>${item.es}</strong> = <strong>${item.en}</strong></span>
+      <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+        <strong>${isRight ? '✅ Correct! (+8 XP)' : '⚠️ Not quite!'}</strong><br>
+        <span><strong>${item.es}</strong> = <strong>${item.en}</strong></span>
         <div style="text-align:center; margin-top:8px;">
           <button type="button" id="quizNextBtn" class="btn" onclick="nextUnifiedQuizQuestion()">Next Question ➡️</button>
         </div>
       </div>`;
   }
 }
+
 
 function nextUnifiedQuizQuestion() {
   unifiedIdx++;
