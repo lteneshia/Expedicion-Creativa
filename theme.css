@@ -317,3 +317,42 @@ header > * {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(4px);
 }
+/* High-Contrast Museum Alert Callouts */
+.alert-rule {
+  background: #e6f4f4;
+  border: 1.5px solid #1f8a96;
+  border-left: 5px solid #176564;
+  color: #0f3d3e;
+  border-radius: 12px;
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.alert-success {
+  background: #dcfce7;
+  border: 1.5px solid #16a34a;
+  border-left: 5px solid #15803d;
+  color: #14532d;
+  border-radius: 12px;
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+
+.alert-warn {
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  border-left: 5px solid #b45309;
+  color: #78350f;
+  border-radius: 12px;
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-top: 10px;
+}
