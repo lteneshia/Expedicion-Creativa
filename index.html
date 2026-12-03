@@ -6,6 +6,12 @@
   <title>Excavación Lingüística</title>
   <link rel="icon" href="crest.png" type="image/png" />
   <link rel="stylesheet" href="theme.css" />
+    <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#176564" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="app_icon.png" />
+
 </head>
 <body>
   <div class="container">
@@ -14,11 +20,14 @@
       <h1>EXCAVACIÓN LINGÜÍSTICA</h1>
       <p>Linguistic Excavation · Paleontology & Spanish Field Blueprint</p>
       <div id="drGreeting" style="margin-top:8px;"></div>
-      <div class="stats-bar">
+           <div class="stats-bar">
         <span id="streakBadge">Streak: 1 Day</span>
         <span>|</span>
         <span id="xpBadge">Research XP: 0</span>
+        <span>|</span>
+        <span id="speedToggleBadge" onclick="toggleSpeechSpeed()" style="cursor:pointer;" title="Toggle Spanish voice speed">🔊 1.0x</span>
       </div>
+
     </header>
 
 
@@ -161,24 +170,32 @@
       if (id === 'encyclopedia' && typeof initEncyclopedia === 'function') initEncyclopedia();
     }
 
+       let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
+
+    function toggleSpeechSpeed() {
+      speechRate = speechRate === 1.0 ? 0.75 : 1.0;
+      localStorage.setItem('expedicion_speech_rate', String(speechRate));
+      const el = document.getElementById('speedToggleBadge');
+      if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
+    }
+
     function speak(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'es-MX';
+      u.rate = speechRate;
       const voices = window.speechSynthesis.getVoices();
       const esVoice = voices.find(v => v.lang.startsWith('es'));
       if (esVoice) u.voice = esVoice;
       window.speechSynthesis.speak(u);
     }
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    setTimeout(() => {
+      const el = document.getElementById('speedToggleBadge');
+      if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
+    }, 50);
 
-    if (typeof initDigSite === 'function') initDigSite();
-    renderBadges();
-    initTracker();
-    if (typeof initAcademia === 'function') initAcademia();
-    if (typeof initStudio === 'function') initStudio();
-    if (typeof injectPaleoDecor === 'function') injectPaleoDecor();
   </script>
 </body>
 </html>
