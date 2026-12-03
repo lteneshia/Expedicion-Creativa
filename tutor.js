@@ -137,7 +137,10 @@ function teachChoice(picked) {
   const item = currentDynamicQ;
   const isRight = picked === item.answer;
   const box = document.getElementById('tutorCoachBox');
-  if (isRight && typeof addXP === 'function') addXP(5);
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(5);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(item.fullEs);
 
   box.innerHTML = `
@@ -145,7 +148,7 @@ function teachChoice(picked) {
       <strong>${isRight ? '✅ ¡Exacto! Great job!' : `💡 Good try! "${picked}" belongs to a different person.`}</strong><br>
       <p style="margin:6px 0;"><strong>Grammar Rule:</strong> ${item.why}</p>
       <p style="margin:6px 0; color:#1b4332;"><strong>Complete Sentence:</strong> "${item.fullEs}"</p>
-      <button class="btn" style="margin-top:6px;" onclick="nextDynamicTutor()">Generate Next Sentence ➡️</button>
+      <button type="button" class="btn" style="margin-top:6px;" onclick="nextDynamicTutor()">Generate Next Sentence ➡️</button>
     </div>
   `;
 }
