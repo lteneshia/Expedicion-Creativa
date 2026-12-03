@@ -21,7 +21,7 @@ function startSerEstarLab() {
   const choices = [currentSerQ.ans, ...distractors].sort(() => Math.random() - 0.5);
 
   document.getElementById('gameArea').innerHTML = `
-    <div style="background:#fdf8ee; border:1px solid #a68a56; padding:10px 12px; border-radius:12px; text-align:left; font-size:0.82rem; margin-bottom:10px;">
+    <div class="alert-rule">
       <strong style="color:#176564;">⚖️ Ser vs. Estar Quick Rule:</strong><br>
       • <strong>SER</strong> = Permanent traits, Identity, Jobs, Origin, Time/Days.<br>
       • <strong>ESTAR</strong> = Location (where something is) & Temporary Feelings/Conditions.
@@ -32,7 +32,7 @@ function startSerEstarLab() {
     <div style="margin-top:8px;">
       <button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startSerEstarLab()">⏭️ Skip Sentence</button>
     </div>
-    <div id="serFeedback" style="margin-top:10px;"></div>
+    <div id="serFeedback"></div>
   `;
 }
 
@@ -40,20 +40,24 @@ function checkSerEstar(picked) {
   if (document.getElementById('nextSerBtn')) return;
   const isRight = picked === currentSerQ.ans;
   const full = currentSerQ.es.replace("___", currentSerQ.ans);
-  if (isRight && typeof addXP === 'function') addXP(6);
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(6);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(full);
 
   document.getElementById('serFeedback').innerHTML = `
-    <div style="padding:10px 12px; border-radius:12px; background:${isRight ? '#eef4ef' : '#fdf8ee'}; border:1px solid ${isRight ? '#3b6e4c' : '#a68a56'}; text-align:left; font-size:0.86rem;">
-      <strong>${isRight ? '✅ ¡Correcto! (+6 XP)' : `❌ Correct form: "${currentSerQ.ans}"`}</strong><br>
-      <p style="margin:4px 0; color:#176564;"><strong>${full}</strong></p>
-      <p style="margin:4px 0; color:#5c635e; font-size:0.8rem;">💡 ${currentSerQ.why}</p>
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+      <strong>${isRight ? '✅ ¡Correcto! (+6 XP)' : `⚠️ Correct form: "${currentSerQ.ans}"`}</strong><br>
+      <p style="margin:4px 0;"><strong>${full}</strong></p>
+      <p style="margin:4px 0; font-size:0.82rem;">💡 ${currentSerQ.why}</p>
       <div style="text-align:center; margin-top:6px;">
         <button type="button" id="nextSerBtn" class="btn" onclick="startSerEstarLab()">Next Sentence ➡️</button>
       </div>
     </div>
   `;
 }
+
 
 // DRILL 6: VISUAL LOCATION & PREPOSITION MAPPER
 const LOCATION_SCENES = [
@@ -113,18 +117,20 @@ function startLocationMapper() {
     <div id="locFeedback" style="margin-top:10px;"></div>
   `;
 }
-
 function checkLocationMapper(picked) {
   if (document.getElementById('nextLocBtn')) return;
   const isRight = picked === currentLocQ.ans;
   const full = `${currentLocQ.esPrefix} ${currentLocQ.ans} ${currentLocQ.esSuffix}`.replace(/\bde el\b/g, "del");
-  if (isRight && typeof addXP === 'function') addXP(6);
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(6);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(full);
 
   document.getElementById('locFeedback').innerHTML = `
-    <div style="padding:10px 12px; border-radius:12px; background:${isRight ? '#eef4ef' : '#fdf8ee'}; border:1px solid ${isRight ? '#3b6e4c' : '#a68a56'}; text-align:left; font-size:0.86rem;">
-      <strong>${isRight ? '✅ Exact Spot! (+6 XP)' : `❌ Correct preposition: "${currentLocQ.ans}"`}</strong><br>
-      <span style="color:#176564;"><strong>${full}</strong></span>
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+      <strong>${isRight ? '✅ Exact Spot! (+6 XP)' : `⚠️ Correct preposition: "${currentLocQ.ans}"`}</strong><br>
+      <span><strong>${full}</strong></span>
       <div style="text-align:center; margin-top:6px;">
         <button type="button" id="nextLocBtn" class="btn" onclick="startLocationMapper()">Next Diagram ➡️</button>
       </div>
