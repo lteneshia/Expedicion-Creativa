@@ -5,7 +5,11 @@ function updateGameStreak(won) {
   localStorage.setItem('expedicion_game_streak', String(gameStreak));
   const badge = document.getElementById('gameStreakBadge');
   if (badge) badge.innerText = `🔥 Game Streak: ${gameStreak}`;
+  if (won && typeof completeDailyQuest === 'function') {
+    completeDailyQuest('q_game');
+  }
 }
+
 
 function initGamesTab() {
   const gamesDiv = document.getElementById('games');
