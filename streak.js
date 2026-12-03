@@ -10,14 +10,15 @@ const QUEST_POOL = [
 ];
 
 function getStreakRank(data) {
-  if (data.streak >= 14 || data.totalXP >= 750) {
-    return { level: 3, name: "Chief Paleontologist", goal: 75, tasks: 3, badge: "🏛️" };
+  if (data.streak >= 14 || data.totalXP >= 2000) {
+    return { level: 3, name: "Chief Paleontologist", goal: 550, tasks: 3, badge: "🏛️" };
   }
-  if (data.streak >= 5 || data.totalXP >= 250) {
-    return { level: 2, name: "Senior Excavator", goal: 50, tasks: 2, badge: "🧭" };
+  if (data.streak >= 5 || data.totalXP >= 750) {
+    return { level: 2, name: "Senior Excavator", goal: 300, tasks: 2, badge: "🧭" };
   }
-  return { level: 1, name: "Junior Field Scout", goal: 30, tasks: 1, badge: "🌱" };
+  return { level: 1, name: "Junior Field Scout", goal: 150, tasks: 1, badge: "🌱" };
 }
+
 
 function getTodayStr() { return new Date().toDateString(); }
 function getDateOffsetStr(daysAgo) { return new Date(Date.now() - daysAgo * 86400000).toDateString(); }
