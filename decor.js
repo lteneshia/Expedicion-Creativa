@@ -34,7 +34,7 @@ function injectJurassicBackdrop() {
   layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;';
 
   const watercolorTrack = (x, y, scale, rot, flipX = 1) => `
-    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.42">
+    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.46">
       <path d="M-12 18 Q-20 -12 -6 -34 Q-13 -12 -8 18 Z" fill="#5e8263" opacity="0.7"/>
       <path d="M10 14 Q22 -14 14 -32 Q16 -12 7 14 Z" fill="#7a9c78" opacity="0.65"/>
       <ellipse cx="0" cy="2" rx="17" ry="23" fill="#d8cbb3" opacity="0.55"/>
@@ -47,21 +47,25 @@ function injectJurassicBackdrop() {
       <circle cx="12" cy="14" r="1.3" fill="#6b5638"/>
     </g>`;
 
-  let tracks = '';
-  const sizes = [0.68, 0.94, 0.78, 0.98, 0.72, 0.88];
+  let leftTracks = '', rightTracks = '';
+  const sizes = [0.64, 0.86, 0.72, 0.90, 0.68, 0.82];
   for (let i = 0; i < 6; i++) {
     const y = 395 + i * 245;
     const s1 = sizes[i % sizes.length];
     const s2 = sizes[(i + 2) % sizes.length];
-    tracks += watercolorTrack(17, y, s1, -11, 1);
-    tracks += watercolorTrack(35, y + 115, s2, 9, -1);
-    tracks += watercolorTrack(785, y + 55, s2, -9, 1);
-    tracks += watercolorTrack(803, y + 170, s1, 11, -1);
+    leftTracks += watercolorTrack(14, y, s1, -11, 1);
+    leftTracks += watercolorTrack(28, y + 115, s2, 9, -1);
+    rightTracks += watercolorTrack(16, y + 55, s2, -9, 1);
+    rightTracks += watercolorTrack(30, y + 170, s1, 11, -1);
   }
 
-  layer.innerHTML = `<svg viewBox="0 0 820 1850" preserveAspectRatio="xMidYMin slice" style="width:100%; height:100%;">${tracks}</svg>`;
+  layer.innerHTML = `
+    <svg width="46" height="1850" viewBox="0 0 46 1850" style="position:absolute; left:1px; top:0;">${leftTracks}</svg>
+    <svg width="46" height="1850" viewBox="0 0 46 1850" style="position:absolute; right:1px; top:0;">${rightTracks}</svg>
+  `;
   container.prepend(layer);
 }
+
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('.btn, .btn-alt');
