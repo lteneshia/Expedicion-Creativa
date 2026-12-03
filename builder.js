@@ -74,7 +74,10 @@ function pickTile(btn, word) {
 function checkDynamicSentence() {
   const fb = document.getElementById('builderFeedback');
   const isRight = builtWords.join(' ') === currentBuildItem.fullEs;
-  if (isRight && typeof addXP === 'function') addXP(5);
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(5);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(currentBuildItem.fullEs);
   fb.innerHTML = `
     <div style="padding:10px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
@@ -84,6 +87,7 @@ function checkDynamicSentence() {
       <button class="btn" onclick="nextDynamicBuilder()">Next Sentence ➡️</button>
     </div>`;
 }
+
 
 function startGenderAndALab() {
   const nouns = getAllAppNouns();
@@ -116,7 +120,10 @@ function checkGenderChoice(picked) {
     `Ends in a consonant or -e, which doesn't follow -o/-a, so we memorize it as '${genderItem.fullEs}'.`);
   const toPhrase = genderItem.art === 'el' ? `al ${genderItem.word}` : `a la ${genderItem.word}`;
 
-  if (isRight && typeof addXP === 'function') addXP(4);
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(4);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(`${genderItem.fullEs}. Voy ${toPhrase}.`);
 
   document.getElementById('genderFeedback').innerHTML = `
@@ -127,6 +134,7 @@ function checkGenderChoice(picked) {
       <button class="btn" onclick="startGenderAndALab()">Next Word ➡️</button>
     </div>`;
 }
+
 let personalAItem = null;
 
 function startPersonalALab() {
@@ -165,20 +173,19 @@ function startPersonalALab() {
     <div id="personalAFeedback" style="margin-top:12px; text-align:left;"></div>`;
 }
 
-function checkPersonalA(choice) {
-  const isRight = choice === personalAItem.answer;
-  const why = personalAItem.needsA
-    ? `Because "${personalAItem.enClean}" is a person or pet (${personalAItem.chosenCat}), Spanish requires the Personal "a"! (${personalAItem.answer === 'al' ? 'And "a + el" fuses into "al"!' : 'Before "la", it stays "a la".'})`
-    : `Because "${personalAItem.enClean}" is an object/thing (${personalAItem.chosenCat}), you do NOT use the Personal "a"!`;
-
-  if (isRight && typeof addXP === 'function') addXP(5);
+function checkPersonalAChoice(pickedA) {
+  const isRight = pickedA === personalAItem.needsA;
+  if (isRight) {
+    if (typeof addXP === 'function') addXP(4);
+    if (typeof recordDrillWin === 'function') recordDrillWin();
+  }
   speak(personalAItem.fullEs);
 
   document.getElementById('personalAFeedback').innerHTML = `
     <div style="padding:10px; border-radius:8px; background:${isRight ? '#dcfce7' : '#fef3c7'}; border:1px solid ${isRight ? '#22c55e' : '#f59e0b'};">
-      <strong>${isRight ? '✅ ¡Excelente!' : `💡 Good try! The right choice is "${personalAItem.answer}".`}</strong><br>
-      <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${why}</p>
-      <p style="margin:6px 0; color:#1b4332;"><strong>Full Spanish Sentence:</strong> "${personalAItem.fullEs}"</p>
+      <strong>${isRight ? '✅ ¡Exacto!' : `💡 Good try! Here is the rule:`}</strong><br>
+      <p style="margin:6px 0; font-size:0.88rem;"><strong>Complete Sentence:</strong> "${personalAItem.fullEs}"</p>
+      <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${personalAItem.why}</p>
       <button class="btn" onclick="startPersonalALab()">Next Sentence ➡️</button>
     </div>`;
 }
