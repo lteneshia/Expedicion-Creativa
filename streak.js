@@ -80,7 +80,12 @@ function getTodaysQuests(count) {
 function initTracker() {
   const data = loadStreakState();
   updateHeaderStreakUI(data);
+  renderDrGreeting();
+  if (!localStorage.getItem(EXPLORER_NAME_KEY)) {
+    openWelcomeFieldPassModal();
+  }
 }
+
 
 function addXP(pts) {
   const data = loadStreakState();
