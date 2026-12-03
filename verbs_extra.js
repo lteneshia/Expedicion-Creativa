@@ -66,7 +66,52 @@ const EXTRA_VERB_CHARTS = [
       ["Objects (NO Personal 'a')", "Yo veo el carro. (I see the car.) / Yo como la pizza. (I eat the pizza.)"],
       ["'A' for Direction (To / At)", "Voy al parque (a + el) / Voy a la tienda / Voy a tu casa (to your house)."]
     ]
+  }, 
+    {
+    title: "10. Poder (To Be Able To / Can — Stem-Changing o → ue)",
+    rule: "'Poder' is a 'boot verb': the 'o' changes to 'ue' in yo, tú, él/ella, and ellos, while nosotros stays 'podemos'!",
+    rows: [
+      ["Yo puedo", "I can / I am able to"],
+      ["Tú puedes", "You can"],
+      ["Él / Ella puede", "He / She can"],
+      ["Nosotros podemos", "We can (no stem change!)"],
+      ["Ellos pueden", "They can"]
+    ]
+  },
+  {
+    title: "11. Saber vs. Conocer (Both Mean 'To Know'!)",
+    rule: "Use SABER for facts, information, and skills ('sé nadar' = I know how to swim). Use CONOCER for people, places, and familiarity ('conozco el museo' = I know the museum).",
+    rows: [
+      ["Yo sé / Yo conozco", "I know (fact) / I know (person/place)"],
+      ["Tú sabes / Tú conoces", "You know (fact) / You know (person/place)"],
+      ["Él sabe / Él conoce", "He knows (fact) / He knows (person/place)"],
+      ["Nosotros sabemos / conocemos", "We know"],
+      ["Ellos saben / conocen", "They know"]
+    ]
+  },
+  {
+    title: "12. Verbos Reflexivos (Daily Routine: Lavarse, Levantarse)",
+    rule: "When someone does an action to themselves, put a reflexive pronoun (me, te, se, nos, se) right before the conjugated verb!",
+    rows: [
+      ["Yo me levanto", "I get (myself) up"],
+      ["Tú te lavas las manos", "You wash your hands"],
+      ["Él / Ella se prepara", "He / She gets ready"],
+      ["Nosotros nos vestimos", "We get dressed"],
+      ["Ellos se duermen", "They fall asleep"]
+    ]
+  },
+  {
+    title: "13. El Pasado Simple (Preterite — Completed Past Actions)",
+    rule: "To talk about what happened yesterday at the dig site, swap -AR endings for (-é, -aste, -ó, -amos, -aron) and -ER/-IR endings for (-í, -iste, -ió, -imos, -ieron).",
+    rows: [
+      ["Yo excavé / Yo descubrí", "I excavated / I discovered"],
+      ["Tú excavaste / Tú descubriste", "You excavated / You discovered"],
+      ["Él excavó / Él descubrió", "He excavated / He discovered"],
+      ["Nosotros excavamos / descubrimos", "We excavated / We discovered"],
+      ["Ellos excavaron / descubrieron", "They excavated / They discovered"]
+    ]
   }
+
 
 ];
 
