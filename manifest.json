@@ -1,0 +1,22 @@
+{
+  "name": "Excavación Lingüística",
+  "short_name": "Excavación",
+  "description": "Paleontology & Spanish Field Blueprint",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#181b19",
+  "theme_color": "#176564",
+  "icons": [
+    {
+      "src": "app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "crest.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
