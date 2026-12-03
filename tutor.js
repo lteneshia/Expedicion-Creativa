@@ -125,7 +125,10 @@ function nextDynamicTutor() {
     <div style="font-size:0.88rem; color:#475569; margin-bottom:10px;">
       <strong>Verb:</strong> ${item.verb} &nbsp;|&nbsp; <strong>Who:</strong> ${item.who} &nbsp;|&nbsp; <strong>Time:</strong> ${item.tense}
     </div>
-    ${item.options.map(opt => `<button class="choice-btn" onclick="teachChoice('${opt}')">${opt}</button>`).join('')}
+    ${item.options.map(opt => `<button type="button" class="choice-btn" onclick="teachChoice('${opt}')">${opt}</button>`).join('')}
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-alt" style="font-size:0.78rem;" onclick="nextDynamicTutor()">⏭️ Skip Sentence</button>
+    </div>
     <div id="tutorCoachBox" style="margin-top:12px; text-align:left;"></div>
   `;
 }
