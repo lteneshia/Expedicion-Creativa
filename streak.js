@@ -1,11 +1,12 @@
 const STREAK_KEY = 'expedicion_streak_v2';
+const EXPLORER_NAME_KEY = 'expedicion_dr_name';
 
 const QUEST_POOL = [
-  { id: 'q_quiz', title: 'Complete a Dig Site Quiz (Quick 10 or Full)', xp: 15, hint: 'Head to Dig Site → Quick 10 or Full Quiz' },
-  { id: 'q_game', title: 'Win a Round in Dino Games', xp: 15, hint: 'Play Fossil Dig, Chrono-Clock, or Speed Match' },
-  { id: 'q_drill', title: 'Practice 3 Grammar Drill Sentences', xp: 15, hint: 'Open Drills → Builder, Coach, or Location Mapper' },
-  { id: 'q_story', title: 'Translate & Animate a Story in Studio', xp: 20, hint: 'Open Studio → Auto-Fill or pick words & Animate' },
-  { id: 'q_codex', title: 'Study a Chart or Verb Plate in Codex', xp: 10, hint: 'Open Codex → ABC, 123, Calendar, or Verbs' }
+  { id: 'q_quiz', title: 'Pass a Dig Site Quiz (70%+)', xp: 15, tab: 'lab', hint: 'Tap to open Dig Site → Quick 10 or Full Quiz' },
+  { id: 'q_game', title: 'Win a Round in Dino Games', xp: 15, tab: 'games', hint: 'Tap to open Dino Games & win any round' },
+  { id: 'q_drill', title: 'Get 3 Grammar Drill Answers Right', xp: 15, tab: 'drills', hint: 'Tap to open Drills & solve 3 sentences' },
+  { id: 'q_story', title: 'Translate & Animate a Story', xp: 20, tab: 'studio', hint: 'Tap to open Story Studio & animate a scene' },
+  { id: 'q_codex', title: 'Pass a Codex Chart Check (70%+)', xp: 15, tab: 'academia', hint: 'Tap to open Codex → Practice/Fluency chart' }
 ];
 
 function getStreakRank(data) {
@@ -18,13 +19,8 @@ function getStreakRank(data) {
   return { level: 1, name: "Junior Field Scout", goal: 30, tasks: 1, badge: "🌱" };
 }
 
-function getTodayStr() {
-  return new Date().toDateString();
-}
-
-function getDateOffsetStr(daysAgo) {
-  return new Date(Date.now() - daysAgo * 86400000).toDateString();
-}
+function getTodayStr() { return new Date().toDateString(); }
+function getDateOffsetStr(daysAgo) { return new Date(Date.now() - daysAgo * 86400000).toDateString(); }
 
 function loadStreakState() {
   const today = getTodayStr();
@@ -34,23 +30,15 @@ function loadStreakState() {
   let data = JSON.parse(localStorage.getItem(STREAK_KEY) || 'null');
   if (!data) {
     data = {
-      streak: 0,
-      bestStreak: 0,
-      totalXP: 0,
-      todayXP: 0,
-      todayDate: today,
-      lastCompletedDate: "",
-      freezes: 1,
-      history: [], // Array of completed date strings
-      claimedQuests: []
+      streak: 0, bestStreak: 0, totalXP: 0, todayXP: 0,
+      todayDate: today, lastCompletedDate: "", freezes: 1,
+      history: [], claimedQuests: [], drillWinsToday: 0
     };
   }
 
-  // Handle day rollover & Amber Freeze protection
   if (data.todayDate !== today) {
     if (data.lastCompletedDate && data.lastCompletedDate !== yesterday) {
       if (data.lastCompletedDate === twoDaysAgo && data.freezes > 0) {
-        // Missed 1 day — Amber Freeze automatically protects the streak!
         data.freezes -= 1;
         data.lastCompletedDate = yesterday;
         data.freezeUsedToday = true;
@@ -61,6 +49,7 @@ function loadStreakState() {
     data.todayXP = 0;
     data.todayDate = today;
     data.claimedQuests = [];
+    data.drillWinsToday = 0;
   }
 
   localStorage.setItem(STREAK_KEY, JSON.stringify(data));
@@ -76,7 +65,6 @@ function getTodaysQuests(count) {
   return picked;
 }
 
-// Overrides initTracker() & addXP() from index.html seamlessly
 function initTracker() {
   const data = loadStreakState();
   updateHeaderStreakUI(data);
@@ -86,7 +74,6 @@ function initTracker() {
   }
 }
 
-
 function addXP(pts) {
   const data = loadStreakState();
   const rankBefore = getStreakRank(data);
@@ -95,19 +82,49 @@ function addXP(pts) {
   data.todayXP += pts;
   data.totalXP += pts;
 
-  // Check if daily XP target was just reached for today!
   if (data.todayXP >= rankBefore.goal && data.lastCompletedDate !== today) {
     data.streak += 1;
     data.lastCompletedDate = today;
     if (!data.history.includes(today)) data.history.push(today);
     if (data.streak > data.bestStreak) data.bestStreak = data.streak;
-    // Earn +1 Amber Freeze every 5 streak days (max 2)
     if (data.streak % 5 === 0 && data.freezes < 2) data.freezes += 1;
   }
 
   localStorage.setItem(STREAK_KEY, JSON.stringify(data));
   updateHeaderStreakUI(data);
 }
+
+function goToDailyQuest(tabId) {
+  const modal = document.getElementById('streakModalOverlay');
+  if (modal) modal.style.display = 'none';
+  const navBtns = Array.from(document.querySelectorAll('nav button'));
+  const targetBtn = navBtns.find(b => (b.getAttribute('onclick') || '').includes(`'${tabId}'`));
+  if (typeof showTab === 'function' && targetBtn) {
+    showTab(tabId, targetBtn);
+  }
+}
+
+function completeDailyQuest(questId) {
+  const data = loadStreakState();
+  const rank = getStreakRank(data);
+  const activeIds = getTodaysQuests(rank.tasks).map(q => q.id);
+  if (!activeIds.includes(questId) || data.claimedQuests.includes(questId)) return;
+
+  const quest = QUEST_POOL.find(q => q.id === questId);
+  if (!quest) return;
+
+  data.claimedQuests.push(questId);
+  localStorage.setItem(STREAK_KEY, JSON.stringify(data));
+  addXP(quest.xp);
+}
+
+function recordDrillWin() {
+  const data = loadStreakState();
+  data.drillWinsToday = (data.drillWinsToday || 0) + 1;
+  localStorage.setItem(STREAK_KEY, JSON.stringify(data));
+  if (data.drillWinsToday >= 3) completeDailyQuest('q_drill');
+}
+
 function updateHeaderStreakUI(data) {
   const rank = getStreakRank(data);
   const doneToday = data.lastCompletedDate === getTodayStr();
@@ -126,25 +143,14 @@ function updateHeaderStreakUI(data) {
     xBadge.innerHTML = `${rank.badge} ${data.todayXP}/${rank.goal} XP`;
   }
 }
-
-function claimDailyQuest(questId, xpReward) {
-  const data = loadStreakState();
-  if (data.claimedQuests.includes(questId)) return;
-  data.claimedQuests.push(questId);
-  localStorage.setItem(STREAK_KEY, JSON.stringify(data));
-  addXP(xpReward);
-  openStreakModal();
-}
-
 function openStreakModal() {
   const data = loadStreakState();
   const rank = getStreakRank(data);
   const pct = Math.min(100, Math.round((data.todayXP / rank.goal) * 100));
   const quests = getTodaysQuests(rank.tasks);
 
-  // Build Sun–Sat Weekly Stamp Strip
   const now = new Date();
-  const dayOfWeek = now.getDay(); // 0 = Sun
+  const dayOfWeek = now.getDay();
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const weekHtml = dayNames.map((label, idx) => {
     const dStr = new Date(now.getTime() - (dayOfWeek - idx) * 86400000).toDateString();
@@ -211,23 +217,22 @@ function openStreakModal() {
         Today's Field Tasks (${rank.tasks} Active for Rank ${rank.level})
       </div>
       ${quests.map(q => {
-        const claimed = data.claimedQuests.includes(q.id);
+        const done = data.claimedQuests.includes(q.id);
         return `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:${claimed ? '#eef4ef' : '#ffffff'}; border:1px solid rgba(166,138,86,0.35); border-radius:10px; margin-bottom:6px; font-size:0.82rem;">
+          <div onclick="${done ? '' : `goToDailyQuest('${q.tab}')`}"
+            style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 11px; background:${done ? '#eef4ef' : '#ffffff'}; border:1px solid ${done ? '#3b6e4c' : 'rgba(166,138,86,0.42)'}; border-radius:10px; margin-bottom:6px; font-size:0.82rem; cursor:${done ? 'default' : 'pointer'};">
             <div>
-              <strong style="color:#232624;">${q.title}</strong>
-              <div style="font-size:0.72rem; color:#5c635e;">${q.hint}</div>
+              <strong style="color:#176564;">${q.title}</strong>
+              <div style="font-size:0.72rem; color:#5c635e;">${done ? 'Objective verified & bonus XP awarded!' : q.hint}</div>
             </div>
-            <button type="button" class="btn ${claimed ? 'btn-alt' : ''}" style="margin:0; padding:5px 10px; font-size:0.74rem; white-space:nowrap;" ${claimed ? 'disabled' : ''} onclick="claimDailyQuest('${q.id}', ${q.xp})">
-              ${claimed ? '✅ Done' : `+${q.xp} XP`}
-            </button>
+            <span style="padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:700; white-space:nowrap; background:${done ? '#3b6e4c' : '#fdf8ee'}; color:${done ? '#ffffff' : '#84764f'}; border:1px solid ${done ? '#3b6e4c' : '#a68a56'};">
+              ${done ? '✅ Done' : `Go (+${q.xp} XP) →`}
+            </span>
           </div>`;
       }).join('')}
     </div>
   `;
 }
-const EXPLORER_NAME_KEY = 'expedicion_dr_name';
-
 function getTimeGreeting() {
   const hr = new Date().getHours();
   if (hr >= 5 && hr < 12) return { es: "Buenos días", en: "Good Morning", icon: "☀️" };
@@ -239,10 +244,7 @@ function renderDrGreeting() {
   const host = document.getElementById('drGreeting');
   if (!host) return;
   const rawName = (localStorage.getItem(EXPLORER_NAME_KEY) || '').trim();
-  if (!rawName) {
-    host.innerHTML = '';
-    return;
-  }
+  if (!rawName) { host.innerHTML = ''; return; }
   const drTitle = rawName.toLowerCase().startsWith('dr.') ? rawName : `Dr. ${rawName}`;
   const g = getTimeGreeting();
   host.innerHTML = `
@@ -257,10 +259,7 @@ function renderDrGreeting() {
 function saveExplorerFieldPass() {
   const inp = document.getElementById('fieldPassNameInput');
   const val = inp ? inp.value.trim() : '';
-  if (!val) {
-    if (inp) inp.focus();
-    return;
-  }
+  if (!val) { if (inp) inp.focus(); return; }
   localStorage.setItem(EXPLORER_NAME_KEY, val);
   const modal = document.getElementById('welcomePassOverlay');
   if (modal) modal.style.display = 'none';
@@ -301,8 +300,5 @@ function openWelcomeFieldPassModal() {
       </button>
     </div>
   `;
-  setTimeout(() => {
-    const inp = document.getElementById('fieldPassNameInput');
-    if (inp) inp.focus();
-  }, 60);
+  setTimeout(() => { const inp = document.getElementById('fieldPassNameInput'); if (inp) inp.focus(); }, 60);
 }
