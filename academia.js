@@ -145,6 +145,9 @@ function initDrills() {
         <button type="button" class="btn btn-alt" onclick="runDrill(startConjugationTutor)">🎓 Conjugation Coach</button>
         <button type="button" class="btn btn-alt" onclick="runDrill(startGenderAndALab)">⚖️ El vs. La & "a"</button>
         <button type="button" class="btn btn-alt" onclick="runDrill(startPersonalALab)">👤 Personal "a"</button>
+        <button type="button" class="btn btn-alt" onclick="runDrill(startSerEstarLab)">⚖️ Ser vs. Estar</button>
+        <button type="button" class="btn btn-alt" onclick="runDrill(startLocationMapper)">🧭 Location Mapper</button>
+
       </div>
     </div>
     <div id="drillStageBox" data-home-id="drillStageBox" class="card">Select a grammar drill above to start practicing!</div>
