@@ -23,6 +23,9 @@ function initGamesTab() {
         <button class="btn btn-alt" onclick="launchGame(startDinoSprint)">🦕 Dino Sprint</button>
         <button class="btn btn-alt" onclick="launchGame(startSonarEcho)">🎧 Sonar Echo</button>
         <button class="btn btn-alt" onclick="launchGame(startEndlessSpeedMatch)">⚡ Speed Match</button>
+        <button type="button" class="btn btn-alt" onclick="launchGame(startChronoClock)">🕰️ Chrono-Clock</button>
+        <button type="button" class="btn btn-alt" onclick="launchGame(startCategoryDetective)">🦖 Odd-One-Out</button>
+
       </div>
     </div>
     <div id="gamesStageBox" data-home-id="gamesStageBox" class="card"></div>
