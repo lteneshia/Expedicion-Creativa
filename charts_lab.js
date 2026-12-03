@@ -202,6 +202,9 @@ function gradeChartInputs() {
   });
 
   if (right > 0 && typeof addXP === 'function') addXP(right * 2);
+  if (total > 0 && (right / total) >= 0.7 && typeof completeDailyQuest === 'function') {
+    completeDailyQuest('q_codex');
+  }
   document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
 }
 
