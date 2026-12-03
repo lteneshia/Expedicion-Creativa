@@ -55,36 +55,36 @@ function renderChartsLab() {
   }
 
   box.innerHTML = `
-    <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px;">
-      <button class="btn ${chartTopic === 'alpha' ? '' : 'btn-alt'}" onclick="chartTopic='alpha'; renderChartsLab()">🔤 Alphabet (A–Z)</button>
-      <button class="btn ${chartTopic === 'num' ? '' : 'btn-alt'}" onclick="chartTopic='num'; renderChartsLab()">🔢 Numbers (0–1,000,000+)</button>
+    <div class="card" style="padding:16px 14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px;">
+        <button class="btn ${chartDifficulty === 'study' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='study'; renderChartsLab()">👀 Study</button>
+        <button class="btn ${chartDifficulty === 'some' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='some'; renderChartsLab()">🧩 Practice</button>
+        <button class="btn ${chartDifficulty === 'empty' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='empty'; renderChartsLab()">🏆 Fluency</button>
+      </div>
+      <p style="font-size:0.84rem; color:#5c635e; margin:0 0 12px;">
+        ${chartDifficulty === 'study' ? 'Tap 🔊 on any tile to hear its Spanish pronunciation!' : 'Type the Spanish spelling for the hidden tiles (accents optional!), then tap Check Answers:'}
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; text-align:left;">
+        ${data.map((item, i) => {
+          const isHidden = hiddenIndices.has(i);
+          return `
+            <div id="cell_${i}" style="padding:8px 10px; border:1px solid rgba(166,138,86,0.35); border-radius:12px; background:#faf8f3;">
+              <div style="font-weight:700; color:#176564; font-size:1.05rem;">${item.key}</div>
+              ${isHidden ? `
+                <input id="inp_${i}" type="text" placeholder="Type Spanish..." style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px 8px; border:1px solid #a68a56; border-radius:8px; font-size:0.86rem;" />
+                <div id="res_${i}" style="font-size:0.78rem; margin-top:4px; font-weight:700;"></div>
+              ` : `
+                <div style="font-size:0.94rem; font-weight:600; color:#232624; margin-top:2px;">${item.ans}
+                  <button class="btn btn-alt" style="padding:2px 6px; font-size:0.72rem; margin:0 0 0 4px;" onclick="speak('${item.ans.replace(/'/g, "\\'")}')">🔊</button>
+                </div>
+                <div style="font-size:0.74rem; color:#6b706c;">${item.hint}</div>
+              `}
+            </div>`;
+        }).join('')}
+      </div>
+      ${chartDifficulty !== 'study' ? `<div style="margin-top:14px;"><button class="btn" onclick="gradeChartInputs()">✅ Check Answers</button></div>` : ''}
+      <div id="chartSummary" style="margin-top:10px; font-weight:700; color:#176564;"></div>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:12px;">
-      <button class="btn ${chartDifficulty === 'study' ? '' : 'btn-alt'}" onclick="chartDifficulty='study'; renderChartsLab()">👀 Study Chart</button>
-      <button class="btn ${chartDifficulty === 'some' ? '' : 'btn-alt'}" onclick="chartDifficulty='some'; renderChartsLab()">🧩 Hide Some (Practice)</button>
-      <button class="btn ${chartDifficulty === 'empty' ? '' : 'btn-alt'}" onclick="chartDifficulty='empty'; renderChartsLab()">🏆 Empty Chart (Fluency)</button>
-    </div>
-    <p style="font-size:0.85rem; color:#475569;">${chartDifficulty === 'study' ? 'Tap any tile to hear its Spanish pronunciation!' : 'Type the Spanish spelling for the hidden tiles (accents optional!), then click Check Answers:'}</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:8px; text-align:left;">
-      ${data.map((item, i) => {
-        const isHidden = hiddenIndices.has(i);
-        return `
-          <div id="cell_${i}" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
-            <div style="font-weight:bold; color:#1b4332; font-size:1.05rem;">${item.key}</div>
-            ${isHidden ? `
-              <input id="inp_${i}" type="text" placeholder="Type Spanish..." style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px; border:1px solid #94a3b8; border-radius:5px; font-size:0.9rem;" />
-              <div id="res_${i}" style="font-size:0.8rem; margin-top:4px; font-weight:bold;"></div>
-            ` : `
-              <div style="font-size:0.95rem; font-weight:600; color:#0f172a; margin-top:2px;">${item.ans}
-                <button class="btn btn-alt" style="padding:1px 5px; font-size:0.75rem; margin:0 0 0 4px;" onclick="speak('${item.ans.replace(/'/g, "\\'")}')">🔊</button>
-              </div>
-              <div style="font-size:0.75rem; color:#64748b;">${item.hint}</div>
-            `}
-          </div>`;
-      }).join('')}
-    </div>
-    ${chartDifficulty !== 'study' ? `<div style="margin-top:14px;"><button class="btn" onclick="gradeChartInputs()">✅ Check Answers</button></div>` : ''}
-    <div id="chartSummary" style="margin-top:10px; font-weight:bold;"></div>
   `;
 }
 
@@ -105,18 +105,18 @@ function gradeChartInputs() {
 
     if (val === target) {
       right++;
-      cellEl.style.background = '#dcfce7';
-      cellEl.style.borderColor = '#22c55e';
-      resEl.style.color = '#15803d';
+      cellEl.style.background = '#eef4ef';
+      cellEl.style.borderColor = '#3b6e4c';
+      resEl.style.color = '#3b6e4c';
       resEl.innerText = `✅ Correct! (${item.ans})`;
     } else {
-      cellEl.style.background = '#fee2e2';
-      cellEl.style.borderColor = '#ef4444';
-      resEl.style.color = '#b91c1c';
+      cellEl.style.background = '#fdf8ee';
+      cellEl.style.borderColor = '#a68a56';
+      resEl.style.color = '#84764f';
       resEl.innerHTML = `❌ Answer: <strong>${item.ans}</strong>`;
     }
   });
 
   if (right > 0 && typeof addXP === 'function') addXP(right * 2);
-  document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the red boxes above to see the right answers!'})`;
+  document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
 }
