@@ -38,15 +38,68 @@ const NUM_CHART = [
   { key: "1,000,000", ans: "un millón", hint: "One million" }, { key: "Dozen (12)", ans: "una docena", hint: "12 items" },
   { key: "Century (100y)", ans: "un siglo", hint: "100 years" }, { key: "Millennium (1000y)", ans: "un milenio", hint: "1,000 years" }
 ];
+const DAYS_CHART = [
+  { key: "Monday", ans: "lunes", hint: "el lunes (lowercase in Spanish!)" },
+  { key: "Tuesday", ans: "martes", hint: "el martes" },
+  { key: "Wednesday", ans: "miércoles", hint: "el miércoles (accent on é)" },
+  { key: "Thursday", ans: "jueves", hint: "el jueves" },
+  { key: "Friday", ans: "viernes", hint: "el viernes" },
+  { key: "Saturday", ans: "sábado", hint: "el sábado (accent on á)" },
+  { key: "Sunday", ans: "domingo", hint: "el domingo" },
+  { key: "Today", ans: "hoy", hint: "silent H" },
+  { key: "Yesterday", ans: "ayer", hint: "ah-yehr" },
+  { key: "Tomorrow", ans: "mañana", hint: "mah-nyah-nah" },
+  { key: "The week", ans: "la semana", hint: "7 days" },
+  { key: "The weekend", ans: "el fin de semana", hint: "Saturday & Sunday" }
+];
+
+const MONTHS_CHART = [
+  { key: "January", ans: "enero", hint: "Month 1 (lowercase!)" },
+  { key: "February", ans: "febrero", hint: "Month 2" },
+  { key: "March", ans: "marzo", hint: "Month 3" },
+  { key: "April", ans: "abril", hint: "Month 4" },
+  { key: "May", ans: "mayo", hint: "Month 5" },
+  { key: "June", ans: "junio", hint: "Month 6" },
+  { key: "July", ans: "julio", hint: "Month 7" },
+  { key: "August", ans: "agosto", hint: "Month 8" },
+  { key: "September", ans: "septiembre", hint: "Month 9" },
+  { key: "October", ans: "octubre", hint: "Month 10" },
+  { key: "November", ans: "noviembre", hint: "Month 11" },
+  { key: "December", ans: "diciembre", hint: "Month 12" }
+];
+
+const WEATHER_CHART = [
+  { key: "It's sunny", ans: "hace sol", hint: "Uses 'hacer' (to make)" },
+  { key: "It's hot", ans: "hace calor", hint: "Uses 'hacer'" },
+  { key: "It's cold", ans: "hace frío", hint: "Uses 'hacer'" },
+  { key: "It's windy", ans: "hace viento", hint: "Uses 'hacer'" },
+  { key: "Good weather", ans: "hace buen tiempo", hint: "Nice day" },
+  { key: "Bad weather", ans: "hace mal tiempo", hint: "Rough weather" },
+  { key: "It's raining", ans: "llueve", hint: "From 'llover' (la lluvia = rain)" },
+  { key: "It's snowing", ans: "nieva", hint: "From 'nevar' (la nieve = snow)" },
+  { key: "It's cloudy", ans: "está nublado", hint: "Uses 'estar' (la nube = cloud)" },
+  { key: "The storm", ans: "la tormenta", hint: "Thunder & lightning" },
+  { key: "The sky", ans: "el cielo", hint: "syeh-loh" },
+  { key: "The rainbow", ans: "el arcoíris", hint: "After the rain" }
+];
+
 
 let chartTopic = 'alpha';
 let chartDifficulty = 'study';
 let hiddenIndices = new Set();
 
+function getActiveChartData() {
+  if (chartTopic === 'num') return NUM_CHART;
+  if (chartTopic === 'days') return DAYS_CHART;
+  if (chartTopic === 'months') return MONTHS_CHART;
+  if (chartTopic === 'weather') return WEATHER_CHART;
+  return ALPHA_CHART;
+}
+
 function renderChartsLab() {
   const box = document.getElementById('acadChartsView');
   if (!box) return;
-  const data = chartTopic === 'alpha' ? ALPHA_CHART : NUM_CHART;
+  const data = getActiveChartData();
 
   hiddenIndices.clear();
   if (chartDifficulty === 'some') {
@@ -55,21 +108,43 @@ function renderChartsLab() {
     data.forEach((_, i) => hiddenIndices.add(i));
   }
 
-  const numRuleCard = chartTopic === 'num' ? `
-    <div style="background:#fdf8ee; border:1px solid rgba(166,138,86,0.45); border-left:3px solid #a68a56; border-radius:12px; padding:10px 12px; margin-bottom:12px; text-align:left; font-size:0.83rem; line-height:1.45; color:#232624;">
-      <strong style="color:#176564;">📐 Field Rule: 20s vs. 30s & Beyond</strong><br>
-      • <strong>21–29 (Merged into 1 Word):</strong> Drop the <em>-e</em> in <em>veinte</em>, add <strong>-i-</strong>, and fuse it together → <strong>veintiuno</strong> (21), <strong>veintidós</strong> (22), <strong>veinticinco</strong> (25).<br>
-      • <strong>31–99 (3 Separate Words with "y"):</strong> Keep the tens, <strong>y</strong> ("and"), and ones separate → <strong>treinta y uno</strong> (31), <strong>treinta y dos</strong> (32), <strong>cuarenta y dos</strong> (42).
+  const isCalendarGroup = ['days', 'months', 'weather'].includes(chartTopic);
+  const subTopicBar = isCalendarGroup ? `
+    <div style="display:flex; gap:5px; justify-content:center; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid rgba(166,138,86,0.25);">
+      <button type="button" class="btn ${chartTopic === 'days' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:6px 4px; font-size:0.76rem;" onclick="chartTopic='days'; renderChartsLab()">📆 Days</button>
+      <button type="button" class="btn ${chartTopic === 'months' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:6px 4px; font-size:0.76rem;" onclick="chartTopic='months'; renderChartsLab()">🗓️ Months</button>
+      <button type="button" class="btn ${chartTopic === 'weather' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:6px 4px; font-size:0.76rem;" onclick="chartTopic='weather'; renderChartsLab()">🌦️ Weather</button>
     </div>` : '';
+
+  let ruleCard = '';
+  if (chartTopic === 'num') {
+    ruleCard = `
+      <div style="background:#fdf8ee; border:1px solid rgba(166,138,86,0.45); border-left:3px solid #a68a56; border-radius:12px; padding:10px 12px; margin-bottom:12px; text-align:left; font-size:0.83rem; line-height:1.45; color:#232624;">
+        <strong style="color:#176564;">📐 Field Rule: 20s vs. 30s & Beyond</strong><br>
+        • <strong>21–29 (Merged into 1 Word):</strong> Drop the <em>-e</em> in <em>veinte</em>, add <strong>-i-</strong>, and fuse it → <strong>veintiuno</strong> (21), <strong>veintidós</strong> (22), <strong>veinticinco</strong> (25).<br>
+        • <strong>31–99 (3 Separate Words with "y"):</strong> Keep tens, <strong>y</strong> ("and"), and ones separate → <strong>treinta y uno</strong> (31), <strong>cuarenta y dos</strong> (42).
+      </div>`;
+  } else if (chartTopic === 'days' || chartTopic === 'months') {
+    ruleCard = `
+      <div style="background:#fdf8ee; border:1px solid rgba(166,138,86,0.45); border-left:3px solid #a68a56; border-radius:12px; padding:9px 12px; margin-bottom:12px; text-align:left; font-size:0.82rem; line-height:1.4; color:#232624;">
+        <strong style="color:#176564;">✒️ Spanish Capitalization Rule:</strong> Unlike English, days of the week (<em>lunes, martes...</em>) and months (<em>enero, febrero...</em>) are <strong>never capitalized</strong> in Spanish unless they start a sentence!
+      </div>`;
+  } else if (chartTopic === 'weather') {
+    ruleCard = `
+      <div style="background:#fdf8ee; border:1px solid rgba(166,138,86,0.45); border-left:3px solid #a68a56; border-radius:12px; padding:9px 12px; margin-bottom:12px; text-align:left; font-size:0.82rem; line-height:1.4; color:#232624;">
+        <strong style="color:#176564;">🌡️ Weather Rule ("Hace" vs. "Está"):</strong> Spanish uses <strong>hace</strong> ("it makes") for temperature & sun/wind (<em>hace calor, hace frío, hace sol</em>), and <strong>está</strong> for conditions like <em>está nublado</em> (it is cloudy).
+      </div>`;
+  }
 
   box.innerHTML = `
     <div class="card" style="padding:16px 14px;">
+      ${subTopicBar}
       <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px;">
         <button type="button" class="btn ${chartDifficulty === 'study' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='study'; renderChartsLab()">👀 Study</button>
         <button type="button" class="btn ${chartDifficulty === 'some' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='some'; renderChartsLab()">🧩 Practice</button>
         <button type="button" class="btn ${chartDifficulty === 'empty' ? 'active-sub' : 'btn-alt'}" onclick="chartDifficulty='empty'; renderChartsLab()">🏆 Fluency</button>
       </div>
-      ${numRuleCard}
+      ${ruleCard}
       <p style="font-size:0.84rem; color:#5c635e; margin:0 0 12px;">
         ${chartDifficulty === 'study' ? 'Tap 🔊 on any tile to hear its Spanish pronunciation!' : 'Type the Spanish spelling for the hidden tiles (accents optional!), then tap Check Answers:'}
       </p>
@@ -78,7 +153,7 @@ function renderChartsLab() {
           const isHidden = hiddenIndices.has(i);
           return `
             <div id="cell_${i}" style="padding:8px 10px; border:1px solid rgba(166,138,86,0.35); border-radius:12px; background:#faf8f3;">
-              <div style="font-weight:700; color:#176564; font-size:1.05rem;">${item.key}</div>
+              <div style="font-weight:700; color:#176564; font-size:1.02rem;">${item.key}</div>
               ${isHidden ? `
                 <input id="inp_${i}" type="text" placeholder="Type Spanish..." style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px 8px; border:1px solid #a68a56; border-radius:8px; font-size:0.86rem;" />
                 <div id="res_${i}" style="font-size:0.78rem; margin-top:4px; font-weight:700;"></div>
@@ -86,7 +161,7 @@ function renderChartsLab() {
                 <div style="font-size:0.94rem; font-weight:600; color:#232624; margin-top:2px;">${item.ans}
                   <button type="button" class="btn btn-alt" style="padding:2px 6px; font-size:0.72rem; margin:0 0 0 4px;" onclick="speak('${item.ans.replace(/'/g, "\\'")}')">🔊</button>
                 </div>
-                <div style="font-size:0.74rem; color:#6b706c;">${item.hint}</div>
+                <div style="font-size:0.73rem; color:#6b706c;">${item.hint}</div>
               `}
             </div>`;
         }).join('')}
@@ -97,12 +172,8 @@ function renderChartsLab() {
   `;
 }
 
-function normalizeEs(str) {
-  return str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
 function gradeChartInputs() {
-  const data = chartTopic === 'alpha' ? ALPHA_CHART : NUM_CHART;
+  const data = getActiveChartData();
   let right = 0, total = hiddenIndices.size;
 
   hiddenIndices.forEach(i => {
@@ -125,6 +196,11 @@ function gradeChartInputs() {
       resEl.innerHTML = `❌ Answer: <strong>${item.ans}</strong>`;
     }
   });
+
+  if (right > 0 && typeof addXP === 'function') addXP(right * 2);
+  document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
+}
+
 
   if (right > 0 && typeof addXP === 'function') addXP(right * 2);
   document.getElementById('chartSummary').innerText = `Score: ${right} / ${total} (${right === total ? '🎉 Mastered!' : 'Review the highlighted boxes above to see the right answers!'})`;
