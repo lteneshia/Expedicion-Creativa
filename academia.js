@@ -108,7 +108,7 @@ function showAcadView(view) {
   const verbsEl = document.getElementById('acadVerbView');
   if (!chartsEl || !verbsEl) return;
 
-  ['btnAcadAlpha', 'btnAcadNum', 'btnAcadVerbs'].forEach(id => {
+  ['btnAcadAlpha', 'btnAcadNum', 'btnAcadCal', 'btnAcadVerbs'].forEach(id => {
     const b = document.getElementById(id);
     if (b) { b.classList.remove('active-sub'); b.classList.add('btn-alt'); }
   });
@@ -122,11 +122,17 @@ function showAcadView(view) {
     verbsEl.style.display = 'none';
     chartsEl.style.display = 'block';
     if (typeof chartTopic !== 'undefined') chartTopic = view;
-    const ab = document.getElementById(view === 'alpha' ? 'btnAcadAlpha' : 'btnAcadNum');
+    const activeId = view === 'alpha'
+      ? 'btnAcadAlpha'
+      : view === 'num'
+        ? 'btnAcadNum'
+        : 'btnAcadCal';
+    const ab = document.getElementById(activeId);
     if (ab) { ab.classList.add('active-sub'); ab.classList.remove('btn-alt'); }
     if (typeof renderChartsLab === 'function') renderChartsLab();
   }
 }
+
 
 function initDrills() {
   const drillsDiv = document.getElementById('drills');
