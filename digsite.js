@@ -336,6 +336,9 @@ function renderUnifiedStage() {
   const isFullQuiz = unifiedMode === 'quiz';
   if (unifiedIdx >= unifiedQuizOrder.length) {
     const passed = unifiedScore === unifiedQuizOrder.length;
+    if ((unifiedScore / unifiedQuizOrder.length) >= 0.7 && typeof completeDailyQuest === 'function') {
+      completeDailyQuest('q_quiz');
+    }
     const matchedLvl = typeof LEVELS !== 'undefined' ? LEVELS.find(l => l.title.includes(unifiedCat)) : null;
     if (isFullQuiz && passed && matchedLvl && !badges.includes(matchedLvl.badge)) {
       badges.push(matchedLvl.badge);
@@ -356,6 +359,7 @@ function renderUnifiedStage() {
       <button type="button" class="btn" onclick="switchDigMode('${unifiedMode}')">Retake Quiz</button>`;
     return;
   }
+
 
   const current = unifiedQuizOrder[unifiedIdx];
   const pool = typeof getMasterVocabPool === 'function' ? getMasterVocabPool() : list;
