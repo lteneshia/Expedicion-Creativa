@@ -6,8 +6,8 @@ const EXPERTISE_TIERS = {
       "El Alfabeto y Sonidos (Alphabet & Phonics)",
       "🎨 Pure Colors",
       "🔷 Shapes & Geometry",
-      "📅 Days, Colors & Numbers",
-      "⏰ Time, Days & Weather",
+      "🔢 Numbers (Los Números)",
+      "⏰ Time, Days, Months & Weather",
       "🎉 Holidays & Celebrations"
     ]
   },
