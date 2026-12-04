@@ -176,14 +176,7 @@
       if (id === 'encyclopedia' && typeof initEncyclopedia === 'function') initEncyclopedia();
     }
 
-       let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
-
-    function toggleSpeechSpeed() {
-      speechRate = speechRate === 1.0 ? 0.75 : 1.0;
-      localStorage.setItem('expedicion_speech_rate', String(speechRate));
-      const el = document.getElementById('speedToggleBadge');
-      if (el) el.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
-    }
+      
 
        let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
 
