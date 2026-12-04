@@ -87,16 +87,33 @@ function normChar(ch) {
 // GAME 1: FOSSIL DIG (With Skip & Streak)
 let digWord = null, digGuessed = new Set(), digWrong = 0;
 
+let digWord = null, digGuessed = new Set(), digWrong = 0, digHintText = "";
+
 function startFossilDig() {
   digWord = pickRandomVocab(1);
   digGuessed = new Set();
   digWrong = 0;
+  digHintText = "";
   renderFossilDig();
 }
 
 function skipFossilDig() {
   updateGameStreak(false);
   startFossilDig();
+}
+
+function useDigHint() {
+  const unguessed = digWord.es.split('').filter(ch => /[a-záéíóúüñ]/i.test(ch) && !digGuessed.has(normChar(ch)));
+  if (unguessed.length > 0) {
+    const reveal = unguessed[0];
+    digGuessed.add(normChar(reveal));
+    const words = digWord.es.trim().split(/\s+/);
+    const articleHint = /^(el|la|los|las)$/i.test(words[0])
+      ? `Starts with the article <strong>"${words[0]}"</strong> and has ${words.length} words.`
+      : `Starts with the letter <strong>"${digWord.es[0].toUpperCase()}"</strong> (${digWord.es.length} characters).`;
+    digHintText = `💡 Clue: Revealed <strong>"${reveal.toUpperCase()}"</strong>! ${articleHint}`;
+  }
+  renderFossilDig();
 }
 
 function renderFossilDig() {
@@ -115,7 +132,6 @@ function renderFossilDig() {
     return `<span style="display:inline-block; margin:3px 10px; max-width:100%; overflow-wrap:break-word;">${chars}</span>`;
   }).join('');
 
-
   const lost = digWrong >= maxBrushes;
   if (solved) {
     updateGameStreak(true);
@@ -132,25 +148,28 @@ function renderFossilDig() {
     </div>
     <p style="color:#5c635e; margin:4px 0; font-size:0.88rem;">Unearth the Spanish term for:</p>
     <h3 style="color:#176564; font-size:1.25rem; margin:4px 0 10px;">"${digWord.en}"</h3>
-       <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:clamp(1.25rem, 5vw, 1.8rem); font-weight:700; letter-spacing:2px; color:#232624; margin:10px 0; padding:12px 8px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5); max-width:100%; box-sizing:border-box; overflow-wrap:break-word;">
+    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:clamp(1.25rem, 5vw, 1.8rem); font-weight:700; letter-spacing:2px; color:#232624; margin:10px 0; padding:12px 8px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5); max-width:100%; box-sizing:border-box; overflow-wrap:break-word;">
       ${lost ? digWord.es : wordBlocks}
     </div>
-
+    ${digHintText ? `<div class="alert-rule" style="margin:8px 0; padding:8px 10px; font-size:0.82rem;">${digHintText}</div>` : ''}
     ${(solved || lost) ? `
-      <div style="padding:10px; border-radius:12px; background:${solved ? '#eef4ef' : '#fdf8ee'}; border:1px solid #a68a56; margin:10px 0;">
+      <div class="${solved ? 'alert-success' : 'alert-warn'}" style="text-align:center;">
         <strong>${solved ? '🎉 Specimen Unearthed! (+8 XP)' : `🪨 Out of brushes! It was "${digWord.es}"`}</strong><br>
-        <button class="btn btn-alt" onclick="speak('${digWord.es.replace(/'/g, "\\'")}')">🔊 Listen</button>
-        <button class="btn" onclick="startFossilDig()">Dig Next Fossil ➡️</button>
+        <div style="margin-top:6px;">
+          <button type="button" class="btn btn-alt" onclick="speak('${digWord.es.replace(/'/g, "\\'")}')">🔊 Listen</button>
+          <button type="button" class="btn" onclick="startFossilDig()">Dig Next Fossil ➡️</button>
+        </div>
       </div>
     ` : `
       <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:8px;">
         ${letters.map(l => {
           const used = digGuessed.has(normChar(l));
-          return `<button class="btn btn-alt" style="padding:5px 9px; margin:2px; min-width:33px; opacity:${used ? '0.35' : '1'};" ${used ? 'disabled' : ''} onclick="guessDigLetter('${l}')">${l}</button>`;
+          return `<button type="button" class="btn btn-alt" style="padding:5px 9px; margin:2px; min-width:33px; opacity:${used ? '0.35' : '1'};" ${used ? 'disabled' : ''} onclick="guessDigLetter('${l}')">${l}</button>`;
         }).join('')}
       </div>
-      <div style="margin-top:10px;">
-        <button class="btn btn-alt" style="font-size:0.76rem; padding:5px 14px;" onclick="skipFossilDig()">⏭️ Skip Specimen</button>
+      <div style="margin-top:10px; display:flex; gap:6px; justify-content:center;">
+        <button type="button" class="btn btn-alt" style="font-size:0.76rem; padding:5px 14px;" onclick="useDigHint()">💡 Reveal Clue</button>
+        <button type="button" class="btn btn-alt" style="font-size:0.76rem; padding:5px 14px;" onclick="skipFossilDig()">⏭️ Skip Specimen</button>
       </div>
     `}
   `;
@@ -162,6 +181,7 @@ function guessDigLetter(letter) {
   if (!normChar(digWord.es).includes(n)) digWrong++;
   renderFossilDig();
 }
+
 // GAME 2: DINO SPRINT (With Skip & Streak)
 let sprintTimer = null, sprintTime = 45, sprintScore = 0, sprintStreak = 0, sprintCurrent = null;
 
