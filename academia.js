@@ -82,14 +82,19 @@ function openVerbModal(idx) {
       </h3>
       <button type="button" class="btn btn-alt" style="margin:0; padding:4px 10px; font-size:0.78rem; flex-shrink:0;" onclick="closeVerbModal()">✕ Close</button>
     </div>
-    <p style="font-size:0.86rem; color:#484631; background:#fdf8ee; border-left:3px solid #a68a56; padding:9px 12px; border-radius:8px; margin:8px 0 12px; line-height:1.45;">
+    <p class="alert-rule" style="margin:8px 0 10px; font-size:0.84rem;">
       💡 ${v.rule}
     </p>
-    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+    <div id="verbSpeechResult"></div>
+    <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
       ${v.rows.map(r => `
         <tr style="border-bottom:1px solid rgba(166,138,86,0.22);">
-          <td style="padding:8px 6px; font-weight:700; color:#176564; width:44%;">
-            ${r[0]} <button type="button" class="btn btn-alt" style="padding:2px 7px; font-size:0.72rem; margin-left:3px;" onclick="speak('${r[0].replace(/'/g, "\\'")}')">🔊</button>
+          <td style="padding:8px 4px; font-weight:700; color:#176564; width:50%;">
+            <div>${r[0]}</div>
+            <div style="margin-top:3px;">
+              <button type="button" class="btn btn-alt" style="padding:2px 7px; font-size:0.7rem; margin:0;" onclick="speak('${r[0].replace(/'/g, "\\'")}')">🔊</button>
+              <button type="button" class="btn btn-alt" style="padding:2px 7px; font-size:0.7rem; margin:0 0 0 2px;" onclick="if(typeof checkPronunciation==='function') checkPronunciation('${r[0].replace(/'/g, "\\'")}', 'verbSpeechResult')">🎙️</button>
+            </div>
           </td>
           <td style="padding:8px 6px; color:#232624;">${r[1]}</td>
         </tr>`).join('')}
@@ -97,6 +102,7 @@ function openVerbModal(idx) {
   `;
   overlay.style.display = 'flex';
 }
+
 
 function closeVerbModal() {
   const overlay = document.getElementById('verbModalOverlay');
@@ -138,22 +144,22 @@ function initDrills() {
   const drillsDiv = document.getElementById('drills');
   if (!drillsDiv) return;
   drillsDiv.innerHTML = `
-    <div class="control-card">
-      <h2 style="margin:0 0 8px; text-align:center;">🎯 Grammar Drills</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">
-        <button type="button" class="btn active-sub" onclick="runDrill(startBuilderGame)">🧩 Sentence Builder</button>
-        <button type="button" class="btn btn-alt" onclick="runDrill(startConjugationTutor)">🎓 Conjugation Coach</button>
-        <button type="button" class="btn btn-alt" onclick="runDrill(startGenderAndALab)">⚖️ El vs. La & "a"</button>
-        <button type="button" class="btn btn-alt" onclick="runDrill(startPersonalALab)">👤 Personal "a"</button>
-        <button type="button" class="btn btn-alt" onclick="runDrill(startSerEstarLab)">⚖️ Ser vs. Estar</button>
-        <button type="button" class="btn btn-alt" onclick="runDrill(startLocationMapper)">🧭 Location Mapper</button>
-
+    <div class="control-card" style="padding:12px 12px;">
+      <h2 style="margin:0 0 8px; text-align:center; font-size:1.22rem;">🎯 Grammar Drills</h2>
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:5px;">
+        <button type="button" class="btn active-sub" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startBuilderGame)">🧩 Sentence Builder</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startConjugationTutor)">🎓 Verb Coach</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startGenderAndALab)">⚖️ El vs. La & "a"</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startPersonalALab)">👤 Personal "a"</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startSerEstarLab)">🏛️ Ser vs. Estar</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:7px 6px; font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="runDrill(startLocationMapper)">🧭 Locations</button>
       </div>
     </div>
     <div id="drillStageBox" data-home-id="drillStageBox" class="card">Select a grammar drill above to start practicing!</div>
   `;
   runDrill(startBuilderGame);
 }
+
 
 function runDrill(fn) {
   if (typeof activateStageBox === 'function') {
