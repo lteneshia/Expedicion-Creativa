@@ -3,6 +3,7 @@ const EXPERTISE_TIERS = {
     label: "Tier 1 · Beginner (Foundations & Basics)",
     cats: [
       "Primer Contacto (Essentials & Greetings)",
+      "🗣️ Everyday Phrases & Expressions",
       "El Alfabeto y Sonidos (Alphabet & Phonics)",
       "🎨 Pure Colors",
       "🔷 Shapes & Geometry",
@@ -54,6 +55,7 @@ const EXPERTISE_TIERS = {
     ]
   }
 };
+
 
 function cleanCatTitle(raw) {
   return raw.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D]+\s*/gu, '').trim();
