@@ -41,14 +41,15 @@ async function runFieldTranslator() {
   let translatedText = localHit ? localHit.target : '';
   let sourceNote = localHit ? `Matched in Field Encyclopedia (${typeof cleanCatTitle === 'function' ? cleanCatTitle(localHit.cat) : localHit.cat})` : '';
 
-  // 2. If full sentence or not in local index, query live bilingual translator API
+  // 2. Live Bilingual Translator (CORS-friendly GTX endpoint)
   if (!translatedText) {
+    const [sl, tl] = transDir.split('|');
     try {
-            const res = await fetch('https://translated.net' + encodeURIComponent(text) + '&langpair=' + transDir);
-
+      const gUrl = 'https://' + 'translate.googleapis.' + `com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(gUrl);
       const data = await res.json();
-      if (data && data.responseData && data.responseData.translatedText) {
-        translatedText = data.responseData.translatedText;
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        translatedText = data[0].map(seg => seg[0]).join('');
         sourceNote = 'Live Bilingual Field Translator';
       }
     } catch (err) {
@@ -56,8 +57,21 @@ async function runFieldTranslator() {
     }
   }
 
+  // 3. Offline word-by-word fallback if completely offline
   if (!translatedText) {
-    out.innerHTML = `<div class="alert-warn" style="margin-top:8px;">⚠️ Could not connect to live translation right now—check your internet connection or search the <strong>A–Z Index</strong>!</div>`;
+    const words = text.split(/\s+/);
+    const mapped = words.map(w => {
+      const hit = lookupLocalDictionary(w.replace(/[¿?¡!.,]/g, ''));
+      return hit ? hit.target : w;
+    });
+    if (mapped.join(' ').toLowerCase() !== text.toLowerCase()) {
+      translatedText = mapped.join(' ');
+      sourceNote = 'Offline Word-by-Word Field Match';
+    }
+  }
+
+  if (!translatedText) {
+    out.innerHTML = `<div class="alert-warn" style="margin-top:8px;">⚠️ Could not translate "${text}" right now—try searching individual words in the <strong>A–Z Index</strong>!</div>`;
     return;
   }
 
@@ -77,6 +91,7 @@ async function runFieldTranslator() {
     </div>
   `;
 }
+
 
 function saveTranslatedFlashcard(es, en) {
   const cat = "🗣️ Everyday Phrases & Expressions";
