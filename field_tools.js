@@ -101,6 +101,7 @@ function checkPronunciation(targetEs, outputElId = 'speechCheckResult') {
   rec.start();
 }
 // 1. Expedition Launch Splash Screen
+// 1. Expedition Launch Splash Screen with Animated Sand Fill
 function showExpeditionSplash() {
   if (sessionStorage.getItem('expedicion_splash_shown')) return;
   sessionStorage.setItem('expedicion_splash_shown', '1');
@@ -108,32 +109,45 @@ function showExpeditionSplash() {
   const splash = document.createElement('div');
   splash.id = 'expeditionSplash';
   splash.style.cssText = `
-    position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; text-align:center; padding:24px;
-    background: linear-gradient(165deg, rgba(24,27,25,0.86), rgba(23,101,100,0.88)),
-                url('splash_bg.png') center/cover no-repeat,
-                url('header_foliage.png') center/cover no-repeat;
-    color:#f8f5ec; transition:opacity 0.5s ease;
+    position:fixed; inset:0; z-index:9999; display:flex;
+    align-items:center; justify-content:center;
+    background:#0d2322; transition:opacity 0.55s ease; overflow:hidden;
   `;
 
+  // Aspect-locked wrapper matching your 16:9 splash_bg.png so the sand bar stays 100% aligned on every phone & desktop
   splash.innerHTML = `
-    <img src="app_icon.png" onerror="this.onerror=null;this.src='crest.png';"
-      style="width:128px; height:128px; object-fit:cover; border-radius:26px; border:2.5px solid #a68a56; box-shadow:0 14px 36px rgba(0,0,0,0.65); margin-bottom:16px;" />
-    <div style="font-family:'Cinzel', Georgia, serif; font-size:1.55rem; font-weight:700; letter-spacing:1.5px; color:#f8f5ec;">
-      EXCAVACIÓN LINGÜÍSTICA
-    </div>
-    <div style="font-size:0.78rem; letter-spacing:1.8px; text-transform:uppercase; color:#d8c7a3; margin-top:5px;">
-      Preparing Dig Site & Field Instruments...
+    <div style="position:relative; width:100%; max-width:960px; aspect-ratio:16/9;">
+      <img src="splash_bg.png" alt="Excavando..."
+        style="width:100%; height:100%; object-fit:contain; display:block;" />
+      <!-- Precision Gold Sand Progress Track Inside the Brass Frame -->
+      <div style="position:absolute; left:21.2%; top:69.2%; width:57.6%; height:9.2%; border-radius:999px; overflow:hidden; background:rgba(10,24,23,0.55); box-shadow:inset 0 2px 6px rgba(0,0,0,0.8);">
+        <div id="sandFillBar" style="width:0%; height:100%; border-radius:999px;
+          background:linear-gradient(90deg, #8c6a2b 0%, #d4af5a 45%, #f5df96 75%, #c79c42 100%);
+          box-shadow:0 0 12px rgba(245,223,150,0.75);
+          transition:width 1.65s cubic-bezier(0.22, 1, 0.36, 1);">
+        </div>
+      </div>
     </div>
   `;
 
   document.body.appendChild(splash);
+
+  // Trigger smooth sand fill right after mount
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const bar = document.getElementById('sandFillBar');
+      if (bar) bar.style.width = '100%';
+    }, 60);
+  });
+
+  // Fade out cleanly once the sand reaches 100%
   setTimeout(() => {
     splash.style.opacity = '0';
-    setTimeout(() => splash.remove(), 520);
-  }, 1500);
+    setTimeout(() => splash.remove(), 560);
+  }, 1900);
 }
 window.addEventListener('DOMContentLoaded', showExpeditionSplash);
+
 
 // 2. Expedition Field Report & Cross-Device Save Code (Renders inside Vault tab)
 function renderFieldReportCard() {
