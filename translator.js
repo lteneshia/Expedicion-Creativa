@@ -44,7 +44,8 @@ async function runFieldTranslator() {
   // 2. If full sentence or not in local index, query live bilingual translator API
   if (!translatedText) {
     try {
-      const res = await fetch(`https://translated.net{encodeURIComponent(text)}&langpair=${transDir}`);
+            const res = await fetch('https://translated.net' + encodeURIComponent(text) + '&langpair=' + transDir);
+
       const data = await res.json();
       if (data && data.responseData && data.responseData.translatedText) {
         translatedText = data.responseData.translatedText;
