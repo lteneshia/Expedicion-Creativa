@@ -85,7 +85,7 @@ function normChar(ch) {
 }
 
 // GAME 1: FOSSIL DIG (With Skip & Streak)
-let digWord = null, digGuessed = new Set(), digWrong = 0;
+
 
 let digWord = null, digGuessed = new Set(), digWrong = 0, digHintText = "";
 
