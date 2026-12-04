@@ -102,6 +102,7 @@ function checkPronunciation(targetEs, outputElId = 'speechCheckResult') {
 }
 // 1. Expedition Launch Splash Screen
 // 1. Expedition Launch Splash Screen with Animated Sand Fill
+// 1. Expedition Launch Splash Screen (Waits for image load before filling sand!)
 function showExpeditionSplash() {
   if (sessionStorage.getItem('expedicion_splash_shown')) return;
   sessionStorage.setItem('expedicion_splash_shown', '1');
@@ -114,17 +115,15 @@ function showExpeditionSplash() {
     background:#0d2322; transition:opacity 0.55s ease; overflow:hidden;
   `;
 
-  // Aspect-locked wrapper matching your 16:9 splash_bg.png so the sand bar stays 100% aligned on every phone & desktop
   splash.innerHTML = `
     <div style="position:relative; width:100%; max-width:960px; aspect-ratio:16/9;">
-      <img src="splash_bg.png" alt="Excavando..."
+      <img id="splashBgImg" src="splash_bg.png" alt="Excavando..."
         style="width:100%; height:100%; object-fit:contain; display:block;" />
-      <!-- Precision Gold Sand Progress Track Inside the Brass Frame -->
-      <div style="position:absolute; left:21.2%; top:69.2%; width:57.6%; height:9.2%; border-radius:999px; overflow:hidden; background:rgba(10,24,23,0.55); box-shadow:inset 0 2px 6px rgba(0,0,0,0.8);">
+      <div style="position:absolute; left:21.2%; top:69.2%; width:57.6%; height:9.2%; border-radius:999px; overflow:hidden; background:rgba(10,24,23,0.45); box-shadow:inset 0 2px 6px rgba(0,0,0,0.8);">
         <div id="sandFillBar" style="width:0%; height:100%; border-radius:999px;
           background:linear-gradient(90deg, #8c6a2b 0%, #d4af5a 45%, #f5df96 75%, #c79c42 100%);
           box-shadow:0 0 12px rgba(245,223,150,0.75);
-          transition:width 1.65s cubic-bezier(0.22, 1, 0.36, 1);">
+          transition:width 2.2s cubic-bezier(0.22, 1, 0.36, 1);">
         </div>
       </div>
     </div>
@@ -132,19 +131,30 @@ function showExpeditionSplash() {
 
   document.body.appendChild(splash);
 
-  // Trigger smooth sand fill right after mount
-  requestAnimationFrame(() => {
+  let started = false;
+  function beginSandFill() {
+    if (started) return;
+    started = true;
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const bar = document.getElementById('sandFillBar');
+        if (bar) bar.style.width = '100%';
+      }, 120);
+    });
     setTimeout(() => {
-      const bar = document.getElementById('sandFillBar');
-      if (bar) bar.style.width = '100%';
-    }, 60);
-  });
+      splash.style.opacity = '0';
+      setTimeout(() => splash.remove(), 560);
+    }, 2600);
+  }
 
-  // Fade out cleanly once the sand reaches 100%
-  setTimeout(() => {
-    splash.style.opacity = '0';
-    setTimeout(() => splash.remove(), 560);
-  }, 1900);
+  const img = document.getElementById('splashBgImg');
+  if (img && img.complete) {
+    beginSandFill();
+  } else if (img) {
+    img.onload = beginSandFill;
+    img.onerror = beginSandFill;
+  }
+  setTimeout(beginSandFill, 1500); // Safety fallback
 }
 window.addEventListener('DOMContentLoaded', showExpeditionSplash);
 
