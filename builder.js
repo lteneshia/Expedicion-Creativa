@@ -144,39 +144,49 @@ function startPersonalALab() {
   const thingCats = ["📦 Everyday Objects", "🍔 Food & Meals", "🏫 School & Supplies"];
   const needsA = Math.random() < 0.6;
   const catPool = needsA ? peopleCats : thingCats;
-  const chosenCat = catPool.at(Math.floor(Math.random() * catPool.length));
+  const chosenCat = catPool[Math.floor(Math.random() * catPool.length)];
   const list = VOCAB_CATEGORIES[chosenCat] || [{ es: "el libro", en: "the book" }];
-  const picked = list.at(Math.floor(Math.random() * list.length));
+  const picked = list[Math.floor(Math.random() * list.length)];
 
-  const esClean = picked.es.split('/').at(0).trim();
-  const enClean = picked.en.split('/').at(0).trim().toLowerCase();
-  const isMasc = /^el\s+/i.test(esClean);
-  const nounOnly = esClean.replace(/^(el|la)\s+/i, '');
+  const rawEs = picked.es.split('/')[0].trim();
+  const rawEn = picked.en.split('/')[0].trim();
+  const lowerEs = rawEs.charAt(0).toLowerCase() + rawEs.slice(1);
+  const lowerEn = rawEn.toLowerCase();
 
-  const answer = !needsA ? "(no 'a' needed)" : isMasc ? "al" : "a la";
-  const fullEs = !needsA ? `Yo veo ${esClean.toLowerCase()}.` :
-                 isMasc ? `Yo veo al ${nounOnly.toLowerCase()}.` : `Yo veo a la ${nounOnly.toLowerCase()}.`;
+  let targetPhrase = lowerEs;
+  if (needsA) {
+    targetPhrase = lowerEs.startsWith('el ')
+      ? 'al ' + lowerEs.slice(3)
+      : 'a ' + lowerEs;
+  }
 
-  personalAItem = { needsA, esClean, enClean, answer, fullEs, chosenCat };
+  const fullEs = `Yo busco ${targetPhrase}.`;
+  const promptEs = `Yo busco _____ ${lowerEs}.`;
+  const why = needsA
+    ? `"${rawEs}" (${rawEn}) is a person or beloved pet receiving the action, so Spanish requires the Personal "a" (remember: a + el = al!).`
+    : `"${rawEs}" (${rawEn}) is an object or thing—not a person or pet—so NO Personal "a" is used!`;
+
+  personalAItem = { needsA, fullEs, promptEs, en: `I look for ${lowerEn}.`, why };
 
   document.getElementById('gameArea').innerHTML = `
     <div class="alert-rule">
-      <strong>👤 What is the Spanish "Personal a"?</strong><br>
-      When the action happens to a <strong>person</strong> or a <strong>pet</strong>, Spanish puts <strong>"a"</strong> before them (even though English doesn't!):<br>
-      • <strong>Person/Pet:</strong> Yo veo <strong>a</strong> mi mamá / Yo veo <strong>al</strong> doctor (<em>a + el = al</em>) / Yo veo <strong>a la</strong> maestra.<br>
-      • <strong>Object/Thing:</strong> Yo veo el libro (<em>NO "a" before objects!</em>)
+      <strong>👤 The Personal "a" Rule:</strong><br>
+      In Spanish, when a verb's direct object is a <strong>specific person or pet</strong>, you MUST put <strong>"a"</strong> before them (<em>Busco <strong>a</strong> mi amigo</em> / <em>Busco <strong>al</strong> doctor</em>). Never use it for objects or things!
     </div>
-    <p style="color:#64748b; margin:0;">Complete the sentence: <strong>"I see ${enClean}"</strong></p>
-    <div class="es-word">Yo veo _____ ${nounOnly.toLowerCase()}</div>
-    <button class="btn" onclick="checkPersonalA('al')">al (a + el)</button>
-    <button class="btn" onclick="checkPersonalA('a la')">a la</button>
-    <button class="btn btn-alt" onclick="checkPersonalA('(no \'a\' needed)')">No "a" needed</button>
-    <div style="margin-top:8px;"><button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startPersonalALab()">⏭️ Skip Sentence</button></div>
-    <div id="personalAFeedback" style="margin-top:12px; text-align:left;"></div>`;
+    <p style="color:#5c635e; margin:4px 0;">"${personalAItem.en}"</p>
+    <div class="es-word" style="font-size:1.55rem; margin:10px 0;">${personalAItem.promptEs}</div>
+    <button type="button" class="btn" onclick="checkPersonalAChoice(true)">✅ Use Personal "a" (a / al)</button>
+    <button type="button" class="btn btn-alt" onclick="checkPersonalAChoice(false)">🚫 No "a" Needed</button>
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startPersonalALab()">⏭️ Skip Sentence</button>
+    </div>
+    <div id="personalAFeedback"></div>
+  `;
 }
 
 function checkPersonalAChoice(pickedA) {
-  const isRight = pickedA === personalAItem.needsA;
+  if (!personalAItem || document.getElementById('nextPersonalABtn')) return;
+  const isRight = Boolean(pickedA) === Boolean(personalAItem.needsA);
   if (isRight) {
     if (typeof addXP === 'function') addXP(4);
     if (typeof recordDrillWin === 'function') recordDrillWin();
@@ -185,10 +195,10 @@ function checkPersonalAChoice(pickedA) {
 
   document.getElementById('personalAFeedback').innerHTML = `
     <div class="${isRight ? 'alert-success' : 'alert-warn'}">
-
-      <strong>${isRight ? '✅ ¡Exacto!' : `💡 Good try! Here is the rule:`}</strong><br>
+      <strong>${isRight ? '✅ ¡Exacto! (+4 XP)' : '⚠️ Good try! Here is the rule:'}</strong><br>
       <p style="margin:6px 0; font-size:0.88rem;"><strong>Complete Sentence:</strong> "${personalAItem.fullEs}"</p>
-      <p style="margin:6px 0; font-size:0.88rem;"><strong>Why:</strong> ${personalAItem.why}</p>
-      <button class="btn" onclick="startPersonalALab()">Next Sentence ➡️</button>
-    </div>`;
+      <p style="margin:6px 0; font-size:0.86rem;"><strong>Why:</strong> ${personalAItem.why}</p>
+      <button type="button" id="nextPersonalABtn" class="btn" onclick="startPersonalALab()">Next Sentence ➡️</button>
+    </div>
+  `;
 }
