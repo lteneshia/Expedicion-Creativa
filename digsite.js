@@ -66,6 +66,8 @@ function getCategorySVG(catName) {
   let path = `<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`;
   if (low.includes('review') || low.includes('missed'))
     path = `<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>`;
+   else if (low.includes('phrase') || low.includes('expression'))
+    path = `<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>`;
   else if (low.includes('paleo') || low.includes('dino') || low.includes('ciencia') || low.includes('stem'))
     path = `<path d="M14 4l6 6-10 10H4v-6L14 4z"/><path d="M12 6l6 6"/>`;
   else if (low.includes('animal') || low.includes('pet') || low.includes('farm') || low.includes('wild'))
