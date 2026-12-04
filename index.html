@@ -160,7 +160,7 @@
       if (target) target.id = 'gameArea';
     }
 
-    function showTab(id, btn) {
+      function showTab(id, btn) {
       if (typeof sprintTimer !== 'undefined' && sprintTimer) clearInterval(sprintTimer);
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -171,15 +171,14 @@
       if (id === 'academia' && typeof initAcademia === 'function') initAcademia();
       if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
+      if (id === 'encyclopedia' && typeof initEncyclopedia === 'function') initEncyclopedia();
       if (id === 'trophies') {
         if (typeof renderFieldReportCard === 'function') renderFieldReportCard();
         renderBadges();
       }
+    }
 
-
-      
-
-       let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
+    let speechRate = Number(localStorage.getItem('expedicion_speech_rate') || 1.0);
 
     function toggleSpeechSpeed() {
       speechRate = speechRate === 1.0 ? 0.75 : 1.0;
