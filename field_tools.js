@@ -102,7 +102,7 @@ function checkPronunciation(targetEs, outputElId = 'speechCheckResult') {
 }
 // 1. Expedition Launch Splash Screen
 // 1. Expedition Launch Splash Screen with Animated Sand Fill
-// 1. Expedition Launch Splash Screen (Waits for image load before filling sand!)
+// 1. Expedition Launch Splash Screen (Wipes away dark glass to reveal your real sand artwork!)
 function showExpeditionSplash() {
   if (sessionStorage.getItem('expedicion_splash_shown')) return;
   sessionStorage.setItem('expedicion_splash_shown', '1');
@@ -119,12 +119,9 @@ function showExpeditionSplash() {
     <div style="position:relative; width:100%; max-width:960px; aspect-ratio:16/9;">
       <img id="splashBgImg" src="splash_bg.png" alt="Excavando..."
         style="width:100%; height:100%; object-fit:contain; display:block;" />
-      <div style="position:absolute; left:21.2%; top:69.2%; width:57.6%; height:9.2%; border-radius:999px; overflow:hidden; background:rgba(10,24,23,0.45); box-shadow:inset 0 2px 6px rgba(0,0,0,0.8);">
-        <div id="sandFillBar" style="width:0%; height:100%; border-radius:999px;
-          background:linear-gradient(90deg, #8c6a2b 0%, #d4af5a 45%, #f5df96 75%, #c79c42 100%);
-          box-shadow:0 0 12px rgba(245,223,150,0.75);
-          transition:width 2.2s cubic-bezier(0.22, 1, 0.36, 1);">
-        </div>
+      <!-- Dark Glass Mask that slides open to reveal the illustrated sand inside the frame -->
+      <div style="position:absolute; left:18.5%; top:66.5%; width:63%; height:13%; border-radius:999px; overflow:hidden; pointer-events:none;">
+        <div id="sandCurtain" style="width:100%; height:100%; background:linear-gradient(90deg, rgba(13,35,34,0.85) 0%, #0d2322 8%); transform:translateX(0%); transition:transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);"></div>
       </div>
     </div>
   `;
@@ -132,13 +129,13 @@ function showExpeditionSplash() {
   document.body.appendChild(splash);
 
   let started = false;
-  function beginSandFill() {
+  function beginSandReveal() {
     if (started) return;
     started = true;
     requestAnimationFrame(() => {
       setTimeout(() => {
-        const bar = document.getElementById('sandFillBar');
-        if (bar) bar.style.width = '100%';
+        const curtain = document.getElementById('sandCurtain');
+        if (curtain) curtain.style.transform = 'translateX(100%)';
       }, 120);
     });
     setTimeout(() => {
@@ -149,15 +146,14 @@ function showExpeditionSplash() {
 
   const img = document.getElementById('splashBgImg');
   if (img && img.complete) {
-    beginSandFill();
+    beginSandReveal();
   } else if (img) {
-    img.onload = beginSandFill;
-    img.onerror = beginSandFill;
+    img.onload = beginSandReveal;
+    img.onerror = beginSandReveal;
   }
-  setTimeout(beginSandFill, 1500); // Safety fallback
+  setTimeout(beginSandReveal, 1500);
 }
 window.addEventListener('DOMContentLoaded', showExpeditionSplash);
-
 
 // 2. Expedition Field Report & Cross-Device Save Code (Renders inside Vault tab)
 function renderFieldReportCard() {
