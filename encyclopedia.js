@@ -40,6 +40,8 @@ function initEncyclopedia() {
       <div style="display:flex; gap:6px; justify-content:center;">
         <button type="button" class="btn ${encyViewMode === 'cat' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:7px 10px; font-size:0.78rem;" onclick="encyViewMode='cat'; initEncyclopedia();">By Category</button>
         <button type="button" class="btn ${encyViewMode === 'az' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:7px 10px; font-size:0.78rem;" onclick="encyViewMode='az'; initEncyclopedia();">A–Z Index</button>
+        <button type="button" class="btn ${encyViewMode === 'trans' ? 'active-sub' : 'btn-alt'}" style="flex:1; margin:0; padding:7px 8px; font-size:0.76rem;" onclick="encyViewMode='trans'; initEncyclopedia();">🌐 Translator</button>
+
       </div>
     </div>
     <div id="encyBodyArea"></div>
@@ -50,6 +52,25 @@ function initEncyclopedia() {
 function renderEncyclopediaBody() {
   const body = document.getElementById('encyBodyArea');
   if (!body) return;
+
+  if (encyViewMode === 'trans') {
+    body.innerHTML = `
+      <div class="card" style="text-align:left; padding:16px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span id="transDirLabel" style="font-weight:700; color:#176564; font-size:0.9rem;">
+            ${transDir === 'en|es' ? '🇺🇸 English → 🇪🇸 Spanish' : '🇪🇸 Spanish → 🇺🇸 English'}
+          </span>
+          <button type="button" class="btn btn-alt" style="margin:0; padding:5px 12px; font-size:0.76rem;" onclick="toggleTranslatorDirection()">⇄ Swap Languages</button>
+        </div>
+        <textarea id="transInputBox" rows="2" placeholder="Type any English word or sentence (e.g., Where is my friend?)"
+          onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runFieldTranslator(); }"
+          style="width:100%; box-sizing:border-box; padding:10px 12px; border:1.5px solid #a68a56; border-radius:12px; font-family:'Plus Jakarta Sans', sans-serif; font-size:0.9rem; background:#faf8f3;"></textarea>
+        <button type="button" class="btn" style="width:100%; margin-top:8px; padding:10px;" onclick="runFieldTranslator()">🌐 Translate Now</button>
+        <div id="transResultBox"></div>
+      </div>`;
+    return;
+  }
+
   const q = encySearchTerm.trim().toLowerCase();
 
   if (encyViewMode === 'cat') {
