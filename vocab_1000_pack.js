@@ -134,3 +134,52 @@ Object.entries(EXPANSION_1000).forEach(([cat, items]) => {
     }
   });
 });
+const CONVERSATION_ESSENTIALS = {
+  "👨‍👩‍👧‍👦 Family": [
+    { es: "El amigo", en: "The friend (m)" }, { es: "La amiga", en: "The friend (f)" },
+    { es: "El mejor amigo", en: "The best friend" }, { es: "El compañero", en: "The classmate / partner" },
+    { es: "La persona", en: "The person" }, { es: "La gente", en: "People" },
+    { es: "El niño", en: "The boy" }, { es: "La niña", en: "The girl" },
+    { es: "El hombre", en: "The man" }, { es: "La mujer", en: "The woman" }
+  ],
+  "🗣️ Everyday Phrases & Expressions": [
+    { es: "¿Cómo estás?", en: "How are you?" }, { es: "Estoy bien", en: "I am doing well" },
+    { es: "Más o menos", en: "So-so / More or less" }, { es: "¿Qué haces?", en: "What are you doing?" },
+    { es: "¿Me puedes ayudar?", en: "Can you help me?" }, { es: "Necesito ayuda", en: "I need help" },
+    { es: "Tengo una pregunta", en: "I have a question" }, { es: "Tengo una idea", en: "I have an idea" },
+    { es: "Creo que sí", en: "I think so" }, { es: "Creo que no", en: "I don't think so" },
+    { es: "No tengo idea", en: "I have no idea" }, { es: "Depende", en: "It depends" },
+    { es: "Está bien", en: "It's okay / Alright" }, { es: "¡Qué divertido!", en: "How fun!" },
+    { es: "¡Qué aburrido!", en: "How boring!" }, { es: "Por ejemplo", en: "For example" },
+    { es: "En realidad", en: "Actually / In reality" }, { es: "De verdad", en: "Really / Truly" }
+  ],
+  "⚡ Infinitive Action Verbs": [
+    { es: "Hablar", en: "To talk / speak" }, { es: "Decir", en: "To say / tell" },
+    { es: "Pensar", en: "To think" }, { es: "Creer", en: "To believe" },
+    { es: "Entender", en: "To understand" }, { es: "Aprender", en: "To learn" },
+    { es: "Enseñar", en: "To teach" }, { es: "Jugar", en: "To play" },
+    { es: "Compartir", en: "To share" }, { es: "Esperar", en: "To wait / hope" },
+    { es: "Necesitar", en: "To need" }, { es: "Querer", en: "To want" },
+    { es: "Saber", en: "To know (facts)" }, { es: "Conocer", en: "To know (people/places)" }
+  ],
+  "Primer Contacto (Essentials & Greetings)": [
+    { es: "Pero", en: "But" }, { es: "También", en: "Also / Too" },
+    { es: "Entonces", en: "Then / So" }, { es: "Después", en: "After / Later" },
+    { es: "Antes", en: "Before" }, { es: "Aquí", en: "Here" },
+    { es: "Allí", en: "There" }, { es: "Algo", en: "Something" },
+    { es: "Nada", en: "Nothing" }, { es: "Alguien", en: "Someone" },
+    { es: "Nadie", en: "No one" }, { es: "Todos", en: "Everyone" }
+  ]
+};
+
+Object.entries(CONVERSATION_ESSENTIALS).forEach(([cat, items]) => {
+  if (!VOCAB_CATEGORIES[cat]) VOCAB_CATEGORIES[cat] = [];
+  const existing = new Set(VOCAB_CATEGORIES[cat].map(w => w.es.toLowerCase().trim()));
+  items.forEach(item => {
+    if (!existing.has(item.es.toLowerCase().trim())) {
+      VOCAB_CATEGORIES[cat].push(item);
+      existing.add(item.es.toLowerCase().trim());
+    }
+  });
+});
+
