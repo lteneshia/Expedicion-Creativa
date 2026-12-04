@@ -112,8 +112,9 @@ function renderFossilDig() {
       solved = false;
       return "_";
     }).join(' ');
-    return `<span style="display:inline-block; margin:2px 10px; white-space:nowrap;">${chars}</span>`;
+    return `<span style="display:inline-block; margin:3px 10px; max-width:100%; overflow-wrap:break-word;">${chars}</span>`;
   }).join('');
+
 
   const lost = digWrong >= maxBrushes;
   if (solved) {
@@ -131,9 +132,10 @@ function renderFossilDig() {
     </div>
     <p style="color:#5c635e; margin:4px 0; font-size:0.88rem;">Unearth the Spanish term for:</p>
     <h3 style="color:#176564; font-size:1.25rem; margin:4px 0 10px;">"${digWord.en}"</h3>
-    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.95rem; font-weight:700; letter-spacing:4px; color:#232624; margin:10px 0; padding:12px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5);">
+       <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:clamp(1.25rem, 5vw, 1.8rem); font-weight:700; letter-spacing:2px; color:#232624; margin:10px 0; padding:12px 8px; background:#faf8f3; border-radius:12px; border:1px dashed rgba(166,138,86,0.5); max-width:100%; box-sizing:border-box; overflow-wrap:break-word;">
       ${lost ? digWord.es : wordBlocks}
     </div>
+
     ${(solved || lost) ? `
       <div style="padding:10px; border-radius:12px; background:${solved ? '#eef4ef' : '#fdf8ee'}; border:1px solid #a68a56; margin:10px 0;">
         <strong>${solved ? '🎉 Specimen Unearthed! (+8 XP)' : `🪨 Out of brushes! It was "${digWord.es}"`}</strong><br>
