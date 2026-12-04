@@ -103,13 +103,22 @@ function renderInlineMadLib() {
       const label = spanishOnlyDropdowns ? w.es : `${w.es} (${w.en})`;
       return `<option value="${wIdx}">${label}</option>`;
     }).join('');
-    return `<select id="inlineSlot_${sIdx}" title="${slot.label}" style="display:inline-block; width:auto; max-width:200px; padding:2px 8px; margin:2px; border:1px solid #239dab; border-radius:8px; background:#f0f9f9; color:#176564; font-weight:600; font-size:0.88rem;">
+    return `<select id="inlineSlot_${sIdx}" title="${slot.label}" style="display:inline-block; width:auto; max-width:200px; padding:2px 8px; margin:2px; border:1px solid #a68a56; border-radius:8px; background:#fdf8ee; color:#176564; font-weight:600; font-size:0.88rem;">
       <option value="" disabled selected>${slot.label}</option>
       ${opts}
     </select>`;
   });
-  box.innerHTML = renderedHtml.replace(/\n/g, '<br>');
+
+  box.innerHTML = `
+    <div>${renderedHtml.replace(/\n/g, '<br>')}</div>
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid rgba(166,138,86,0.28); text-align:center;">
+      <button type="button" class="btn" style="width:100%; padding:10px 16px; font-size:0.92rem;" onclick="translateAndAnimateInline()">
+        🎥 Translate & Animate Story
+      </button>
+    </div>
+  `;
 }
+
 
 function randomizeInlineBlanks() {
   document.querySelectorAll('[id^="inlineSlot_"]').forEach(sel => {
