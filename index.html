@@ -171,10 +171,11 @@
       if (id === 'academia' && typeof initAcademia === 'function') initAcademia();
       if (id === 'drills' && typeof initDrills === 'function') initDrills();
       if (id === 'studio' && typeof initStudio === 'function') initStudio();
-      if (id === 'trophies') renderBadges();
-      if (typeof renderFieldReportCard === 'function') renderFieldReportCard();
-      if (id === 'encyclopedia' && typeof initEncyclopedia === 'function') initEncyclopedia();
-    }
+      if (id === 'trophies') {
+        if (typeof renderFieldReportCard === 'function') renderFieldReportCard();
+        renderBadges();
+      }
+
 
       
 
