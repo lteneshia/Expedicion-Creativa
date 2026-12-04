@@ -59,6 +59,9 @@ function checkChronoClock(pickedEs) {
 // GAME 6: CATEGORY DETECTIVE (Spot the Odd-One-Out Specimen)
 let detectiveTarget = null;
 
+let detectiveTarget = null;
+let detectiveBoard = [];
+
 function startCategoryDetective() {
   const cats = Object.keys(VOCAB_CATEGORIES || {}).filter(c => VOCAB_CATEGORIES[c].length >= 5);
   const shuffledCats = [...cats].sort(() => Math.random() - 0.5);
@@ -72,7 +75,7 @@ function startCategoryDetective() {
   const cleanIntruder = typeof cleanCatTitle === 'function' ? cleanCatTitle(intruderCat) : intruderCat;
 
   detectiveTarget = { ...intruder, mainCat: cleanMain, intruderCat: cleanIntruder };
-  const board = [
+  detectiveBoard = [
     ...mainWords.map(w => ({ ...w, isIntruder: false, catLabel: cleanMain })),
     { ...intruder, isIntruder: true, catLabel: cleanIntruder }
   ].sort(() => Math.random() - 0.5);
@@ -83,24 +86,38 @@ function startCategoryDetective() {
     <div style="margin-bottom:8px;">
       <button type="button" class="btn btn-alt" style="font-size:0.76rem; padding:5px 14px;" onclick="if(typeof updateGameStreak==='function') updateGameStreak(false); startCategoryDetective();">⏭️ Skip Case</button>
     </div>
-    ${board.map(item => `
-      <button type="button" class="choice-btn" onclick="checkDetective(${item.isIntruder}, '${item.es.replace(/'/g, "\\'")}', '${item.en.replace(/'/g, "\\'")}', '${item.catLabel.replace(/'/g, "\\'")}')">
+    ${detectiveBoard.map((item, idx) => `
+      <button type="button" class="choice-btn" onclick="checkDetective(${idx})">
         <strong>${item.es}</strong> <span style="float:right; font-size:0.78rem; color:#84764f;">🔊</span>
       </button>`).join('')}
     <div id="detectiveFeedback" style="margin-top:10px;"></div>
   `;
 }
 
-function checkDetective(isIntruder, es, en, catLabel) {
-  speak(es);
+function checkDetective(pickedIdx) {
+  const picked = detectiveBoard[pickedIdx];
+  if (!picked) return;
+  speak(picked.es);
   if (document.getElementById('nextDetectiveBtn')) return;
-  if (typeof updateGameStreak === 'function') updateGameStreak(isIntruder);
-  if (isIntruder && typeof addXP === 'function') addXP(7);
+
+  const isRight = picked.isIntruder;
+  if (typeof updateGameStreak === 'function') updateGameStreak(isRight);
+  if (isRight && typeof addXP === 'function') addXP(7);
+
+  const translationsList = detectiveBoard.map(b =>
+    `<div style="padding:3px 0; border-bottom:1px dashed rgba(0,0,0,0.12);">
+      <strong>${b.es}</strong> = ${b.en} <span style="font-size:0.74rem; opacity:0.8;">(${b.catLabel}${b.isIntruder ? ' · Intruder' : ''})</span>
+    </div>`
+  ).join('');
 
   document.getElementById('detectiveFeedback').innerHTML = `
-    <div style="padding:10px 12px; border-radius:12px; background:${isIntruder ? '#eef4ef' : '#fdf8ee'}; border:1px solid ${isIntruder ? '#3b6e4c' : '#a68a56'}; text-align:left; font-size:0.86rem;">
-      <strong>${isIntruder ? '✅ Case Solved! (+7 XP)' : `❌ "${es}" (${en}) belongs to ${catLabel}!`}</strong><br>
-      <span style="color:#176564;">The intruder was <strong>${detectiveTarget.es}</strong> (${detectiveTarget.en}) from <em>${detectiveTarget.intruderCat}</em>—the other three were from <em>${detectiveTarget.mainCat}</em>.</span>
+    <div class="${isRight ? 'alert-success' : 'alert-warn'}">
+      <strong>${isRight ? '✅ Case Solved! (+7 XP)' : `⚠️ "${picked.es}" (${picked.en}) belongs to ${picked.catLabel}!`}</strong><br>
+      <p style="margin:5px 0;">The intruder was <strong>${detectiveTarget.es}</strong> (${detectiveTarget.en}) from <em>${detectiveTarget.intruderCat}</em>—the other three belong to <em>${detectiveTarget.mainCat}</em>.</p>
+      <div style="background:rgba(255,255,255,0.65); border-radius:8px; padding:6px 9px; margin:6px 0; font-size:0.82rem;">
+        <strong>📖 All 4 Translations:</strong>
+        ${translationsList}
+      </div>
       <div style="text-align:center; margin-top:8px;">
         <button type="button" id="nextDetectiveBtn" class="btn" onclick="startCategoryDetective()">Next Case ➡️</button>
       </div>
