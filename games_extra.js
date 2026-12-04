@@ -57,7 +57,7 @@ function checkChronoClock(pickedEs) {
 }
 
 // GAME 6: CATEGORY DETECTIVE (Spot the Odd-One-Out Specimen)
-let detectiveTarget = null;
+
 
 let detectiveTarget = null;
 let detectiveBoard = [];
