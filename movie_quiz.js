@@ -131,18 +131,32 @@ function answerMovieQuiz(optIdx) {
 }
 
 // Automatically trigger the comprehension quiz whenever a movie finishes auto-playing all scenes!
+// Trigger automatically on final scene end + add a manual "🧠 Film Quiz" button to the cinema controls
 (function hookMovieEndQuiz() {
   const origRender = window.renderStoryboardFrame;
   if (typeof origRender !== 'function') return;
   window.renderStoryboardFrame = function(idx) {
     const wasPlaying = isAutoPlayingMovie;
     origRender(idx);
-    // Clear old quiz when starting Scene 1
-    if (idx === 0) {
+
+    // Ensure a "🧠 Film Quiz" button is always available in the cinema transport bar
+    const autoBtn = document.getElementById('cinemaAutoBtn');
+    if (autoBtn && autoBtn.parentElement && !document.getElementById('manualFilmQuizBtn')) {
+      const qBtn = document.createElement('button');
+      qBtn.id = 'manualFilmQuizBtn';
+      qBtn.type = 'button';
+      qBtn.className = 'btn btn-alt';
+      qBtn.style.cssText = 'margin:0; padding:5px 10px; font-size:0.74rem;';
+      qBtn.innerText = '🧠 Quiz';
+      qBtn.onclick = launchMovieComprehensionQuiz;
+      autoBtn.parentElement.insertBefore(qBtn, autoBtn);
+    }
+
+    if (idx === 0 && wasPlaying) {
       const oldHost = document.getElementById('movieQuizHost');
       if (oldHost) oldHost.innerHTML = '';
     }
-    // When the final scene finishes auto-playing (isAutoPlayingMovie flips to false on last scene), launch quiz!
+
     if (wasPlaying && !isAutoPlayingMovie && currentSceneIdx === storyScenes.length - 1) {
       launchMovieComprehensionQuiz();
     }
