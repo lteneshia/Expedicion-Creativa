@@ -1,4 +1,4 @@
-const CACHE_NAME = 'excavacion-cache-v12';
+const CACHE_NAME = 'excavacion-cache-v13';
 
 const VIDEO_ASSETS = [
   './vid_jungle_walk.mp4', './vid_fossil_dig.mp4', './vid_spino.mp4',
