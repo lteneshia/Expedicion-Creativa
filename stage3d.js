@@ -90,8 +90,9 @@ function renderStoryboardFrame(idx) {
     box.innerHTML = `
       <div id="cinemaCardShell" style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
         <div id="cinemaViewport" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
-          <video id="activeSceneVideo" autoplay loop muted playsinline webkit-playsinline preload="auto"
+          <video id="activeSceneVideo" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="scene_jungle.png"
             style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
+          <video id="preloadNextVideo" muted playsinline preload="auto" style="display:none;"></video>
           <img id="fallbackSceneImg" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
 
           <div id="cinemaSceneBadge" style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.8); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;"></div>
@@ -128,12 +129,13 @@ function renderStoryboardFrame(idx) {
     autoBtn.innerText = isAutoPlayingMovie ? '⏸️ Auto' : '▶️ Auto';
   }
 
-  // Swap source on the persistent video element
+  // Swap source on the persistent video element + show instant fallback poster
   const vidEl = document.getElementById('activeSceneVideo');
   const fbImg = document.getElementById('fallbackSceneImg');
   if (vidEl && fbImg) {
     fbImg.style.display = 'none';
     vidEl.style.display = 'block';
+    vidEl.poster = s.fallbackImg || 'scene_jungle.png';
     vidEl.muted = true;
     vidEl.onerror = () => {
       vidEl.style.display = 'none';
@@ -145,8 +147,17 @@ function renderStoryboardFrame(idx) {
     vidEl.play().catch(() => {});
   }
 
+  // Silently pre-buffer the NEXT scene's .mp4 in the background so transitions are instant!
+  const nextScene = storyScenes[(currentSceneIdx + 1) % storyScenes.length];
+  const preVid = document.getElementById('preloadNextVideo');
+  if (preVid && nextScene && nextScene.videoFile !== s.videoFile) {
+    preVid.src = nextScene.videoFile;
+    preVid.load();
+  }
+
   if (isAutoPlayingMovie) narrateAndAdvanceScene(s);
 }
+
 
 
 function narrateAndAdvanceScene(scene) {
