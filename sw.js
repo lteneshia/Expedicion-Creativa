@@ -1,4 +1,4 @@
-const CACHE_NAME = 'excavacion-cache-v1';
+const CACHE_NAME = 'excavacion-cache-v2';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
