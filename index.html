@@ -204,10 +204,13 @@
       window.speechSynthesis.speak(u);
     }
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-
     function bootExpeditionApp() {
       const speedEl = document.getElementById('speedToggleBadge');
       if (speedEl) speedEl.innerText = speechRate === 1.0 ? '🔊 1.0x' : '🐢 0.75x';
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
 
       try { if (typeof initDigSite === 'function') initDigSite(); } catch (e) { console.error(e); }
       try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) { console.error(e); }
