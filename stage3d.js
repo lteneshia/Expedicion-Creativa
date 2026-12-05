@@ -85,48 +85,69 @@ function renderStoryboardFrame(idx) {
     <span onclick="manualJumpScene(${i})" style="display:inline-block; width:${i === currentSceneIdx ? '18px' : '7px'}; height:7px; border-radius:999px; background:${i === currentSceneIdx ? '#176564' : 'rgba(166,138,86,0.45)'}; cursor:pointer; transition:all 0.25s ease;"></span>
   `).join('');
 
-  box.innerHTML = `
-    <div style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
-      <!-- True 16:9 Landscape Video Viewport (Zero Text Overlay) -->
-      <div style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
-        <video id="activeSceneVideo" src="${s.videoFile}" autoplay loop muted playsinline webkit-playsinline
-          onloadeddata="this.play().catch(()=>{})"
-          onerror="handleSceneVideoFallback(this, '${s.fallbackImg}')"
-          style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
+  // Build the cinema frame once, then only swap the video src so mobile Safari/Chrome never revokes autoplay!
+  if (!document.getElementById('cinemaCardShell')) {
+    box.innerHTML = `
+      <div id="cinemaCardShell" style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+        <div id="cinemaViewport" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
+          <video id="activeSceneVideo" autoplay loop muted playsinline webkit-playsinline preload="auto"
+            style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
+          <img id="fallbackSceneImg" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
 
-        <div style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.78); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;">
-          🎬 Scene ${currentSceneIdx + 1}/${storyScenes.length} · ${s.tag}
+          <div id="cinemaSceneBadge" style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.8); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;"></div>
+          <canvas id="fxOverlay" width="660" height="370" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
         </div>
 
-        <canvas id="fxOverlay" width="660" height="370" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
-      </div>
+        <div style="background:#181b19; border-top:1px solid rgba(166,138,86,0.45); padding:10px 14px; text-align:center;">
+          <div id="cinemaSubEs" style="color:#f8f5ec; font-weight:700; font-size:0.9rem; line-height:1.35;"></div>
+          <div id="cinemaSubEn" style="color:#d8c7a3; font-size:0.76rem; line-height:1.3; margin-top:3px;"></div>
+        </div>
 
-      <!-- Dedicated Bilingual Subtitle Bar Below Video (Never Covers Artwork) -->
-      <div style="background:#181b19; border-top:1px solid rgba(166,138,86,0.45); padding:10px 14px; text-align:center;">
-        <div style="color:#f8f5ec; font-weight:700; font-size:0.9rem; line-height:1.35;">${s.es}</div>
-        <div style="color:#d8c7a3; font-size:0.76rem; line-height:1.3; margin-top:3px;">${s.en}</div>
-      </div>
-
-      <!-- Filmstrip Transport Controls -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#faf8f3; border-top:1px solid rgba(166,138,86,0.38);">
-        <button type="button" class="btn btn-alt" style="margin:0; padding:5px 11px; font-size:0.76rem;" onclick="stepStoryScene(-1)">⬅️ Prev</button>
-        <div style="display:flex; align-items:center; gap:5px;">${dotsHtml}</div>
-        <div style="display:flex; gap:5px; align-items:center;">
-          <button type="button" class="btn ${isAutoPlayingMovie ? 'active-sub' : 'btn-alt'}" style="margin:0; padding:5px 10px; font-size:0.74rem;" onclick="toggleMovieAutoPlay()">
-            ${isAutoPlayingMovie ? '⏸️ Auto' : '▶️ Auto'}
-          </button>
-          <button type="button" class="btn btn-alt" style="margin:0; padding:5px 11px; font-size:0.76rem;" onclick="stepStoryScene(1)">Next ➡️</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#faf8f3; border-top:1px solid rgba(166,138,86,0.38);">
+          <button type="button" class="btn btn-alt" style="margin:0; padding:5px 11px; font-size:0.76rem;" onclick="stepStoryScene(-1)">⬅️ Prev</button>
+          <div id="cinemaDotsRow" style="display:flex; align-items:center; gap:5px;"></div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <button id="cinemaAutoBtn" type="button" class="btn" style="margin:0; padding:5px 10px; font-size:0.74rem;" onclick="toggleMovieAutoPlay()"></button>
+            <button type="button" class="btn btn-alt" style="margin:0; padding:5px 11px; font-size:0.76rem;" onclick="stepStoryScene(1)">Next ➡️</button>
+          </div>
         </div>
       </div>
-    </div>
-  `;
+    `;
+    startDustCanvas();
+  }
 
+  // Update badge, subtitles, dots & auto button
+  document.getElementById('cinemaSceneBadge').innerText = `🎬 Scene ${currentSceneIdx + 1}/${storyScenes.length} · ${s.tag}`;
+  document.getElementById('cinemaSubEs').innerText = s.es;
+  document.getElementById('cinemaSubEn').innerText = s.en;
+  document.getElementById('cinemaDotsRow').innerHTML = dotsHtml;
+
+  const autoBtn = document.getElementById('cinemaAutoBtn');
+  if (autoBtn) {
+    autoBtn.className = `btn ${isAutoPlayingMovie ? 'active-sub' : 'btn-alt'}`;
+    autoBtn.innerText = isAutoPlayingMovie ? '⏸️ Auto' : '▶️ Auto';
+  }
+
+  // Swap source on the persistent video element
   const vidEl = document.getElementById('activeSceneVideo');
-  if (vidEl) vidEl.play().catch(() => {});
+  const fbImg = document.getElementById('fallbackSceneImg');
+  if (vidEl && fbImg) {
+    fbImg.style.display = 'none';
+    vidEl.style.display = 'block';
+    vidEl.muted = true;
+    vidEl.onerror = () => {
+      vidEl.style.display = 'none';
+      fbImg.src = s.fallbackImg;
+      fbImg.style.display = 'block';
+    };
+    vidEl.src = s.videoFile;
+    vidEl.load();
+    vidEl.play().catch(() => {});
+  }
 
-  startDustCanvas();
   if (isAutoPlayingMovie) narrateAndAdvanceScene(s);
 }
+
 
 function narrateAndAdvanceScene(scene) {
   if (storyboardTimer) clearTimeout(storyboardTimer);
