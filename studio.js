@@ -129,22 +129,33 @@ function randomizeInlineBlanks() {
 function renderBilingualPanels(title, en, es, showSave) {
   const out = document.getElementById('scriptOutput');
   out.style.display = 'block';
+
+  // Split Spanish story into individual tappable sentences for beginner-friendly listening
+  const plainEs = es.replace(/<[^>]*>/g, '');
+  const esSentences = plainEs.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const interactiveEsHtml = esSentences.map(sent => `
+    <div style="margin-bottom:7px; padding:5px 8px; background:rgba(255,255,255,0.72); border-radius:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+      <span>${sent}</span>
+      <button type="button" class="btn btn-alt" style="margin:0; padding:2px 7px; font-size:0.7rem; flex-shrink:0;" onclick="speak('${sent.replace(/'/g, "\\'")}')">🔊</button>
+    </div>
+  `).join('');
+
   out.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <span style="color:#176564; font-weight:700; font-size:0.95rem;">✨ ${title}</span>
       <div>
-        <button class="btn" style="margin:2px; padding:6px 12px; font-size:0.8rem;" onclick="readNotebook()">🔊 Listen</button>
-        ${showSave ? `<button class="btn btn-alt" style="margin:2px; padding:6px 12px; font-size:0.8rem;" onclick="saveSceneToLibrary()">💾 Save</button>` : ''}
+        <button type="button" class="btn" style="margin:2px; padding:6px 12px; font-size:0.8rem;" onclick="readNotebook()">🔊 Read All</button>
+        ${showSave ? `<button type="button" class="btn btn-alt" style="margin:2px; padding:6px 12px; font-size:0.8rem;" onclick="saveSceneToLibrary()">💾 Save</button>` : ''}
       </div>
     </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px;">
-      <div style="background:#fcfaf4; border:1px solid rgba(132,118,79,0.4); border-top:3px solid #84764f; padding:14px; border-radius:12px; line-height:1.7; font-size:0.95rem; color:#2b2a22;">
+      <div style="background:#fcfaf4; border:1px solid rgba(132,118,79,0.4); border-top:3px solid #84764f; padding:14px; border-radius:12px; line-height:1.7; font-size:0.94rem; color:#2b2a22;">
         <div style="color:#84764f; font-size:0.72rem; font-weight:700; letter-spacing:0.5px; margin-bottom:6px;">🇺🇸 ENGLISH</div>
         ${en.replace(/\n/g, '<br>')}
       </div>
-      <div style="background:#f2f9f9; border:1px solid rgba(35,157,171,0.35); border-top:3px solid #239dab; padding:14px; border-radius:12px; line-height:1.75; font-size:0.98rem; color:#1c1f1d;">
-        <div style="color:#176564; font-size:0.72rem; font-weight:700; letter-spacing:0.5px; margin-bottom:6px;">🇪🇸 ESPAÑOL</div>
-        ${es.replace(/\n/g, '<br>')}
+      <div style="background:#f2f9f9; border:1px solid rgba(35,157,171,0.35); border-top:3px solid #176564; padding:14px; border-radius:12px; line-height:1.6; font-size:0.95rem; color:#1c1f1d;">
+        <div style="color:#176564; font-size:0.72rem; font-weight:700; letter-spacing:0.5px; margin-bottom:6px;">🇪🇸 ESPAÑOL · TAP 🔊 ON ANY LINE</div>
+        ${interactiveEsHtml}
       </div>
     </div>
   `;
@@ -165,8 +176,9 @@ function translateAndAnimateInline() {
   renderBilingualPanels("Bilingual Story", currentEnglishScene, translatedSpanishScene, true);
   if (typeof completeDailyQuest === 'function') completeDailyQuest('q_story');
   if (typeof playAnimatedStage === 'function') playAnimatedStage(currentEnglishScene, translatedSpanishScene);
-  document.getElementById('scriptOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.getElementById('movieStageWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
 
 
 function readNotebook() {
