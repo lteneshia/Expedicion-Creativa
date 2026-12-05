@@ -1,11 +1,20 @@
 let sfxEnabled = localStorage.getItem('expedicion_sfx_enabled') !== 'false';
 let audioCtx = null;
 
-function playSfx(type) {
-  if (!sfxEnabled) return;
+function unlockMobileAudio() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+window.addEventListener('touchstart', unlockMobileAudio, { passive: true });
+window.addEventListener('click', unlockMobileAudio, { passive: true });
+
+function playSfx(type) {
+  if (!sfxEnabled) return;
+  try {
+    unlockMobileAudio();
+    if (!audioCtx) return;
 
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -14,34 +23,31 @@ function playSfx(type) {
     gain.connect(audioCtx.destination);
 
     if (type === 'xp' || type === 'correct') {
-      // Warm ascending museum chime (C5 -> E5 -> G5)
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.setValueAtTime(659.25, now + 0.08);
       osc.frequency.setValueAtTime(783.99, now + 0.16);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
       osc.start(now);
-      osc.stop(now + 0.37);
+      osc.stop(now + 0.4);
     } else if (type === 'badge') {
-      // Triumphant brass/bell chord arpeggio
       osc.type = 'sine';
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.setValueAtTime(659.25, now + 0.1);
       osc.frequency.setValueAtTime(783.99, now + 0.2);
       osc.frequency.setValueAtTime(1046.5, now + 0.3);
-      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.setValueAtTime(0.25, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
       osc.start(now);
-      osc.stop(now + 0.66);
+      osc.stop(now + 0.68);
     } else {
-      // Subtle soft wooden click
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(340, now);
-      gain.gain.setValueAtTime(0.07, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.frequency.setValueAtTime(420, now);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
       osc.start(now);
-      osc.stop(now + 0.09);
+      osc.stop(now + 0.08);
     }
   } catch (e) {}
 }
@@ -54,26 +60,13 @@ function toggleSfxMode() {
   if (sfxEnabled) playSfx('correct');
 }
 
-// Hook into addXP() so every XP gain triggers a crisp chime automatically
-(function hookXpSound() {
-  const origAddXP = window.addXP;
-  if (typeof origAddXP === 'function') {
-    window.addXP = function(pts) {
-      if (pts > 0) playSfx('xp');
-      return origAddXP(pts);
-    };
-  }
-})();
-
 function openExpeditionTourModal() {
+  playSfx('tap');
   let modal = document.getElementById('expeditionTourOverlay');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'expeditionTourOverlay';
-    modal.style.cssText = `
-      position:fixed; inset:0; z-index:9998; background:rgba(14,24,23,0.82);
-      backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px;
-    `;
+    modal.style.cssText = 'position:fixed; inset:0; z-index:9998; background:rgba(14,24,23,0.82); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px;';
     modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
     document.body.appendChild(modal);
   }
@@ -84,22 +77,18 @@ function openExpeditionTourModal() {
         <h3 style="margin:0; font-family:'Cinzel', Georgia, serif; color:#176564; font-size:1.2rem;">🧭 Expedition Field Guide</h3>
         <button type="button" class="btn btn-alt" style="margin:0; padding:4px 10px; font-size:0.76rem;" onclick="document.getElementById('expeditionTourOverlay').style.display='none'">✕</button>
       </div>
-
       <div style="background:#ffffff; border:1px solid rgba(166,138,86,0.35); border-left:4px solid #176564; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:0.84rem;">
         <strong style="color:#176564;">1. ⛏️ Excavate Vocabulary (Dig Site & Games)</strong><br>
         Master 1,100+ Spanish words across Beginner, Learner, and Advanced tiers using Flashcards, Mic Pronunciation, Quizzes, and 6 Dino Games.
       </div>
-
       <div style="background:#ffffff; border:1px solid rgba(166,138,86,0.35); border-left:4px solid #3b6e4c; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:0.84rem;">
         <strong style="color:#3b6e4c;">2. 📜 Study Grammar & Translate (Codex, Drills & Index)</strong><br>
         Use the Codex verb charts, practice 6 interactive grammar drills, or translate any English/Spanish sentence live in the Index tab.
       </div>
-
       <div style="background:#ffffff; border:1px solid rgba(166,138,86,0.35); border-left:4px solid #a68a56; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.84rem;">
         <strong style="color:#84764f;">3. 🎬 Direct Animated Movies (Studio & Vault)</strong><br>
         Fill in the blanks on 30 video-matched dinosaur stories—or build your own 4-scene film—and print your Official Museum Certificate in the Vault!
       </div>
-
       <button type="button" class="btn" style="width:100%; margin:0; padding:10px;" onclick="localStorage.setItem('expedicion_tour_seen','1'); document.getElementById('expeditionTourOverlay').style.display='none';">
         🚀 Start Expedition!
       </button>
@@ -122,20 +111,17 @@ function printOfficialCertificate() {
     return;
   }
 
+  const fontUrl = 'https://' + 'fonts.googleapis.' + 'com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap';
+
   certWin.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
       <title>Official Museum Certificate — ${drName}</title>
-      <link href="https://googleapis.com" rel="stylesheet">
+      <link href="${fontUrl}" rel="stylesheet">
       <style>
         body { margin:0; padding:24px; background:#181b19; font-family:'Plus Jakarta Sans', sans-serif; display:flex; flex-direction:column; align-items:center; }
-        .cert {
-          width:100%; max-width:820px; background:#faf8f3; color:#1c1f1d;
-          border:8px double #84764f; outline:3px solid #176564; outline-offset:-16px;
-          padding:42px 48px; box-sizing:border-box; text-align:center; position:relative;
-          box-shadow:0 20px 50px rgba(0,0,0,0.65);
-        }
+        .cert { width:100%; max-width:820px; background:#faf8f3; color:#1c1f1d; border:8px double #84764f; outline:3px solid #176564; outline-offset:-16px; padding:42px 48px; box-sizing:border-box; text-align:center; position:relative; box-shadow:0 20px 50px rgba(0,0,0,0.65); }
         .crest { width:92px; height:92px; object-fit:cover; border-radius:50%; border:2.5px solid #84764f; margin-bottom:10px; }
         .sub { font-size:0.78rem; letter-spacing:3px; text-transform:uppercase; color:#84764f; font-weight:700; }
         h1 { font-family:'Cinzel', serif; font-size:2rem; color:#176564; margin:6px 0 12px; letter-spacing:1.5px; }
@@ -159,9 +145,7 @@ function printOfficialCertificate() {
         <h1>Certificate of Expedition Mastery</h1>
         <p style="margin:0; font-size:0.9rem; color:#5c635e;">This official museum credential is proudly awarded to</p>
         <div class="name">Dr. ${drName}</div>
-        <p class="desc">
-          In recognition of outstanding dedication, curiosity, and bilingual scholarship in Spanish vocabulary, grammar, and paleontological field research within <strong>Excavación Lingüística</strong>.
-        </p>
+        <p class="desc">In recognition of outstanding dedication, curiosity, and bilingual scholarship in Spanish vocabulary, grammar, and paleontological field research within <strong>Excavación Lingüística</strong>.</p>
         <div class="stats">
           <div class="stat-box"><div class="stat-val">${rank.badge} ${rank.name}</div><div class="stat-lbl">Current Rank</div></div>
           <div class="stat-box"><div class="stat-val">${streakData.totalXP} XP</div><div class="stat-lbl">Research Experience</div></div>
@@ -173,17 +157,28 @@ function printOfficialCertificate() {
           <div class="sig">Chief Curator, Excavación Lingüística</div>
         </div>
       </div>
-      <div class="no-print">
-        <button class="btn-print" onclick="window.print()">🖨️ Print or Save as PDF</button>
-      </div>
+      <div class="no-print"><button class="btn-print" onclick="window.print()">🖨️ Print or Save as PDF</button></div>
     </body>
     </html>
   `);
   certWin.document.close();
 }
+function injectCertificateButton() {
+  const host = document.getElementById('fieldReportHost');
+  if (!host || document.getElementById('printCertBtn')) return;
+  const card = host.querySelector('.card');
+  if (card) {
+    card.insertAdjacentHTML('beforeend', `
+      <div style="text-align:center; margin-top:8px;">
+        <button id="printCertBtn" type="button" class="btn" style="width:100%; font-size:0.8rem; padding:8px 14px;" onclick="printOfficialCertificate()">
+          📜 Print Official Museum Certificate
+        </button>
+      </div>
+    `);
+  }
+}
 
-// Enhance header stats bar with SFX toggle + Quick Guide button, and add Certificate button to Vault
-(function initLaunchPolish() {
+function setupLaunchPolish() {
   const statsBar = document.querySelector('.stats-bar');
   if (statsBar && !document.getElementById('sfxToggleBadge')) {
     statsBar.insertAdjacentHTML('beforeend', `
@@ -194,25 +189,32 @@ function printOfficialCertificate() {
     `);
   }
 
-  // Wrap renderFieldReportCard so the Print Certificate button appears automatically in the Vault
-  const origReport = window.renderFieldReportCard;
-  if (typeof origReport === 'function') {
-    window.renderFieldReportCard = function() {
-      origReport();
-      const host = document.getElementById('fieldReportHost');
-      if (host && !document.getElementById('printCertBtn')) {
-        const btnRow = host.querySelector('div[style*="justify-content:center"]');
-        if (btnRow) {
-          btnRow.insertAdjacentHTML('beforeend', `
-            <button id="printCertBtn" type="button" class="btn" style="font-size:0.76rem; padding:6px 12px;" onclick="printOfficialCertificate()">📜 Print Certificate</button>
-          `);
-        }
-      }
+  if (typeof window.addXP === 'function' && !window.addXP._sfxHooked) {
+    const origAddXP = window.addXP;
+    window.addXP = function(pts) {
+      if (pts > 0) playSfx('xp');
+      return origAddXP(pts);
     };
+    window.addXP._sfxHooked = true;
   }
 
-  // Show welcome tour once for brand-new visitors
+  if (typeof window.renderFieldReportCard === 'function' && !window.renderFieldReportCard._certHooked) {
+    const origReport = window.renderFieldReportCard;
+    window.renderFieldReportCard = function() {
+      origReport();
+      injectCertificateButton();
+    };
+    window.renderFieldReportCard._certHooked = true;
+  }
+  injectCertificateButton();
+
   if (!localStorage.getItem('expedicion_tour_seen')) {
     setTimeout(openExpeditionTourModal, 2800);
   }
-})();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupLaunchPolish);
+} else {
+  setupLaunchPolish();
+}
