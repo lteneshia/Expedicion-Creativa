@@ -241,14 +241,23 @@ function setupLaunchPolish() {
 }
 
 function applyFullViewportDinoTracks() {
-  // Remove any old short-page track layers created by earlier scripts
-  document.querySelectorAll('.paleo-track-layer, #paleoDecorLayer, .dino-tracks').forEach(el => el.remove());
+  // Remove any old track containers regardless of class/id name
+  document.querySelectorAll('.paleo-track-layer, #paleoDecorLayer, #paleo-decor, .dino-tracks, .dino-track').forEach(el => el.remove());
+  document.querySelectorAll('body > svg, body > div').forEach(el => {
+    if (!el.id && !el.className && el.querySelector('svg')) el.remove();
+  });
+
+  // Ensure main app sections sit cleanly above the fixed margin tracks
+  document.querySelectorAll('header, .container, .bottom-nav, nav').forEach(el => {
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.style.zIndex = el.tagName === 'NAV' || el.classList.contains('bottom-nav') ? '100' : '2';
+  });
 
   const layer = document.createElement('div');
   layer.id = 'paleoDecorLayer';
-  layer.style.cssText = 'position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:0; overflow:hidden;';
+  layer.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:1; overflow:hidden;';
 
-  const trackSvg = `<svg viewBox="0 0 64 64" width="38" height="38" fill="rgba(132,118,79,0.16)">
+  const trackSvg = `<svg viewBox="0 0 64 64" width="36" height="36" fill="rgba(132,118,79,0.18)">
     <path d="M32 6 C29 6 27 14 28 28 L20 18 C18 16 15 18 16 21 L24 35 C21 38 21 44 25 48 L28 56 L36 56 L39 48 C43 44 43 38 40 35 L48 21 C49 18 46 16 44 18 L36 28 C37 14 35 6 32 6 Z"/>
   </svg>`;
 
@@ -256,14 +265,14 @@ function applyFullViewportDinoTracks() {
   for (let i = 0; i < 8; i++) {
     const topPct = 3 + i * 13;
     const isLeft = i % 2 === 0;
-    const side = isLeft ? 'left:3px;' : 'right:3px;';
+    const side = isLeft ? 'left:2px;' : 'right:2px;';
     const rot = isLeft ? 'rotate(14deg)' : 'rotate(-14deg)';
     html += `<div style="position:absolute; top:${topPct}%; ${side} transform:${rot};">${trackSvg}</div>`;
   }
   layer.innerHTML = html;
-  document.body.prepend(layer);
+  document.body.appendChild(layer);
 }
-window.injectPaleoDecor = applyFullViewportDinoTracks;
+
 
 // Clean 1px bottom underlay seam in Video Cinema Studio
 (function cleanCinemaViewportSeam() {
