@@ -6,18 +6,19 @@ function buildMovieQuizFromScenes(scenes) {
   if (!Array.isArray(scenes) || scenes.length < 2) return [];
   const questions = [];
 
-  // Question 1: Match a scene's English action to the exact Spanish line from the movie
-  const q1Scene = scenes[Math.floor(Math.random() * scenes.length)];
+  // Question 1: Recall which Spanish event happened in a specific scene (clean, no spoiler box)
+  const q1Idx = Math.floor(Math.random() * scenes.length);
+  const q1Scene = scenes[q1Idx];
   const otherEs = scenes
-    .filter(s => s.es !== q1Scene.es)
+    .filter((_, idx) => idx !== q1Idx)
     .map(s => s.es)
     .sort(() => Math.random() - 0.5)
     .slice(0, 2);
 
   if (otherEs.length >= 1) {
     questions.push({
-      promptEn: `In "${q1Scene.tag}", which Spanish sentence happened in your movie?`,
-      clueEn: `"${q1Scene.en}"`,
+      promptEn: `In Scene ${q1Idx + 1} (${q1Scene.tag}), which Spanish event happened in your movie?`,
+      clueEn: ``,
       correct: q1Scene.es,
       options: [q1Scene.es, ...otherEs].sort(() => Math.random() - 0.5),
       speakTarget: q1Scene.es
@@ -25,7 +26,7 @@ function buildMovieQuizFromScenes(scenes) {
   }
 
   // Question 2: Complete a Spanish sentence from a different scene
-  const q2Candidates = scenes.filter(s => s !== q1Scene);
+  const q2Candidates = scenes.filter((_, idx) => idx !== q1Idx);
   const q2Scene = q2Candidates[Math.floor(Math.random() * q2Candidates.length)] || scenes[0];
   const words = q2Scene.es.replace(/[¿?¡!.,]/g, '').split(/\s+/).filter(w => w.length >= 4);
 
@@ -39,7 +40,7 @@ function buildMovieQuizFromScenes(scenes) {
 
     questions.push({
       promptEn: `Complete this Spanish line from "${q2Scene.tag}":`,
-      clueEn: `"${q2Scene.en}"<br><strong style="color:#176564; font-size:0.95rem;">${blankedEs}</strong>`,
+      clueEn: `<strong style="color:#176564; font-size:0.95rem;">${blankedEs}</strong>`,
       correct: targetWord,
       options: [targetWord, ...distractors].sort(() => Math.random() - 0.5),
       speakTarget: q2Scene.es
@@ -66,6 +67,7 @@ function launchMovieComprehensionQuiz() {
   }
   renderMovieQuizQuestion();
 }
+
 function renderMovieQuizQuestion() {
   const host = document.getElementById('movieQuizHost');
   if (!host || !movieQuizQuestions.length) return;
@@ -93,8 +95,8 @@ function renderMovieQuizQuestion() {
           🧠 Cinema Comprehension · Question ${movieQuizIdx + 1} of ${movieQuizQuestions.length}
         </span>
       </div>
-      <p style="margin:4px 0 6px; font-weight:700; color:#176564; font-size:0.9rem;">${q.promptEn}</p>
-      <div class="alert-rule" style="margin:6px 0 10px; font-size:0.84rem;">${q.clueEn}</div>
+      <p style="margin:4px 0 8px; font-weight:700; color:#176564; font-size:0.9rem;">${q.promptEn}</p>
+      ${q.clueEn ? `<div class="alert-rule" style="margin:6px 0 10px; font-size:0.84rem;">${q.clueEn}</div>` : ''}
       ${q.options.map((opt, oIdx) => `
         <button type="button" class="choice-btn" style="font-size:0.84rem; padding:9px 12px;" onclick="answerMovieQuiz(${oIdx})">
           ${opt}
@@ -130,8 +132,6 @@ function answerMovieQuiz(optIdx) {
   }
 }
 
-// Automatically trigger the comprehension quiz whenever a movie finishes auto-playing all scenes!
-// Trigger automatically on final scene end + add a manual "🧠 Film Quiz" button to the cinema controls
 (function hookMovieEndQuiz() {
   const origRender = window.renderStoryboardFrame;
   if (typeof origRender !== 'function') return;
@@ -139,7 +139,6 @@ function answerMovieQuiz(optIdx) {
     const wasPlaying = isAutoPlayingMovie;
     origRender(idx);
 
-    // Ensure a "🧠 Film Quiz" button is always available in the cinema transport bar
     const autoBtn = document.getElementById('cinemaAutoBtn');
     if (autoBtn && autoBtn.parentElement && !document.getElementById('manualFilmQuizBtn')) {
       const qBtn = document.createElement('button');
