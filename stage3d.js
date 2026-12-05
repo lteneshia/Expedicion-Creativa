@@ -86,30 +86,29 @@ function renderStoryboardFrame(idx) {
   `).join('');
 
   box.innerHTML = `
-    <div style="width:100%; max-width:660px;">
-      <!-- Main Museum Cinema Frame (Supports 1:1 Square & 16:9 Widescreen Videos Cleanly) -->
-      <div style="position:relative; width:100%; height:345px; overflow:hidden; border-radius:16px; border:2px solid #a68a56; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%); box-shadow:0 12px 28px rgba(0,0,0,0.45);">
-        <video src="${s.videoFile}" autoplay loop muted playsinline
+    <div style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+      <!-- True 16:9 Landscape Video Viewport (Zero Text Overlay) -->
+      <div style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
+        <video id="activeSceneVideo" src="${s.videoFile}" autoplay loop muted playsinline webkit-playsinline
+          onloadeddata="this.play().catch(()=>{})"
           onerror="handleSceneVideoFallback(this, '${s.fallbackImg}')"
-          style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain;"></video>
+          style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
 
-        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.0) 55%, rgba(16,20,18,0.88) 100%); pointer-events:none;"></div>
-
-        <div style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.8); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;">
+        <div style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.78); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;">
           🎬 Scene ${currentSceneIdx + 1}/${storyScenes.length} · ${s.tag}
         </div>
 
-        <canvas id="fxOverlay" width="660" height="345" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
-
-        <!-- Synced Bilingual Subtitle Caption -->
-        <div style="position:absolute; left:10px; right:10px; bottom:10px; z-index:4; background:rgba(24,27,25,0.85); backdrop-filter:blur(4px); border:1px solid rgba(216,199,163,0.42); border-radius:10px; padding:7px 12px; text-align:center;">
-          <div style="color:#f8f5ec; font-weight:700; font-size:0.86rem; line-height:1.32;">${s.es}</div>
-          <div style="color:#d8c7a3; font-size:0.74rem; line-height:1.25; margin-top:2px;">${s.en}</div>
-        </div>
+        <canvas id="fxOverlay" width="660" height="370" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
       </div>
 
-      <!-- Filmstrip Transport Controls (Prev / Auto-Play / Next) -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; padding:6px 10px; background:#faf8f3; border:1px solid rgba(166,138,86,0.38); border-radius:12px;">
+      <!-- Dedicated Bilingual Subtitle Bar Below Video (Never Covers Artwork) -->
+      <div style="background:#181b19; border-top:1px solid rgba(166,138,86,0.45); padding:10px 14px; text-align:center;">
+        <div style="color:#f8f5ec; font-weight:700; font-size:0.9rem; line-height:1.35;">${s.es}</div>
+        <div style="color:#d8c7a3; font-size:0.76rem; line-height:1.3; margin-top:3px;">${s.en}</div>
+      </div>
+
+      <!-- Filmstrip Transport Controls -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#faf8f3; border-top:1px solid rgba(166,138,86,0.38);">
         <button type="button" class="btn btn-alt" style="margin:0; padding:5px 11px; font-size:0.76rem;" onclick="stepStoryScene(-1)">⬅️ Prev</button>
         <div style="display:flex; align-items:center; gap:5px;">${dotsHtml}</div>
         <div style="display:flex; gap:5px; align-items:center;">
@@ -122,6 +121,9 @@ function renderStoryboardFrame(idx) {
     </div>
   `;
 
+  const vidEl = document.getElementById('activeSceneVideo');
+  if (vidEl) vidEl.play().catch(() => {});
+
   startDustCanvas();
   if (isAutoPlayingMovie) narrateAndAdvanceScene(s);
 }
@@ -130,8 +132,22 @@ function narrateAndAdvanceScene(scene) {
   if (storyboardTimer) clearTimeout(storyboardTimer);
   const rate = typeof speechRate !== 'undefined' ? speechRate : 1.0;
   const wordCount = (scene.es || '').split(/\s+/).length;
-  // Generous fallback duration scaled by speech rate (only used if browser lacks speechSynthesis)
-  const fallbackMs = Math.max(5500, Math.round((wordCount * 750) / rate));
+  const estSpeechMs = Math.max(3800, Math.round((wordCount * 680) / rate));
+
+  let finished = false;
+  const goNextScene = () => {
+    if (finished || !isAutoPlayingMovie) return;
+    finished = true;
+    storyboardTimer = setTimeout(() => {
+      if (!isAutoPlayingMovie) return;
+      if (currentSceneIdx < storyScenes.length - 1) {
+        renderStoryboardFrame(currentSceneIdx + 1);
+      } else {
+        isAutoPlayingMovie = false;
+        renderStoryboardFrame(currentSceneIdx);
+      }
+    }, 750);
+  };
 
   if ('speechSynthesis' in window && scene.es) {
     window.speechSynthesis.cancel();
@@ -142,49 +158,31 @@ function narrateAndAdvanceScene(scene) {
     const esVoice = voices.find(v => v.lang.startsWith('es'));
     if (esVoice) u.voice = esVoice;
 
-    let finished = false;
-    const advanceAfterSpeech = () => {
-      if (finished || !isAutoPlayingMovie) return;
-      finished = true;
-      storyboardTimer = setTimeout(() => {
-        if (!isAutoPlayingMovie) return;
-        if (currentSceneIdx < storyScenes.length - 1) {
-          renderStoryboardFrame(currentSceneIdx + 1);
-        } else {
-          isAutoPlayingMovie = false;
-          renderStoryboardFrame(currentSceneIdx);
-        }
-      }, 950);
-    };
-
-    u.onend = advanceAfterSpeech;
-    u.onerror = advanceAfterSpeech;
-
-    // Keep speechSynthesis alive on mobile browsers for longer sentences
-    const keepAlive = setInterval(() => {
-      if (!window.speechSynthesis.speaking || finished) {
-        clearInterval(keepAlive);
-      } else {
-        window.speechSynthesis.resume();
-      }
-    }, 3000);
-
+    u.onend = goNextScene;
+    u.onerror = goNextScene;
     window.speechSynthesis.speak(u);
 
-    // Extended safety net (only triggers if speech completely stalls past ~2.5x normal speaking time)
-    storyboardTimer = setTimeout(() => {
-      if (!window.speechSynthesis.speaking && !finished) {
-        advanceAfterSpeech();
+    // Poll speaking status every 600ms so mobile browsers never stall between scenes
+    let elapsed = 0;
+    const poll = setInterval(() => {
+      elapsed += 600;
+      if (finished || !isAutoPlayingMovie) {
+        clearInterval(poll);
+        return;
       }
-    }, fallbackMs * 2.2);
+      if (elapsed > 1400 && !window.speechSynthesis.speaking) {
+        clearInterval(poll);
+        goNextScene();
+      } else if (elapsed >= estSpeechMs + 2500) {
+        clearInterval(poll);
+        goNextScene();
+      }
+    }, 600);
   } else {
-    storyboardTimer = setTimeout(() => {
-      if (isAutoPlayingMovie && currentSceneIdx < storyScenes.length - 1) {
-        renderStoryboardFrame(currentSceneIdx + 1);
-      }
-    }, fallbackMs);
+    storyboardTimer = setTimeout(goNextScene, estSpeechMs);
   }
 }
+
 
 
 function stepStoryScene(dir) {
