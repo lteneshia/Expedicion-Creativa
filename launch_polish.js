@@ -242,53 +242,9 @@ function setupLaunchPolish() {
 
 function applyFullViewportDinoTracks() {
   document.querySelectorAll('.paleo-track-layer, #paleoDecorLayer, #paleo-decor, .dino-tracks, .dino-track').forEach(el => el.remove());
-
-  if (getComputedStyle(document.body).position === 'static') {
-    document.body.style.position = 'relative';
-  }
-
-  document.querySelectorAll('header, .container, .bottom-nav, nav').forEach(el => {
-    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-    el.style.zIndex = (el.tagName === 'NAV' || el.classList.contains('bottom-nav')) ? '100' : '2';
+  document.querySelectorAll('body > svg, body > div').forEach(el => {
+    if (!el.classList.contains('container') && !el.id && el.querySelector('svg')) el.remove();
   });
-
-  const layer = document.createElement('div');
-  layer.id = 'paleoDecorLayer';
-  layer.style.cssText = 'position:absolute; top:190px; left:0; width:100%; pointer-events:none; z-index:1; overflow:hidden;';
-  document.body.appendChild(layer);
-
-  const trackSvg = `<svg viewBox="0 0 64 64" width="36" height="36" fill="rgba(132,118,79,0.18)">
-    <path d="M32 6 C29 6 27 14 28 28 L20 18 C18 16 15 18 16 21 L24 35 C21 38 21 44 25 48 L28 56 L36 56 L39 48 C43 44 43 38 40 35 L48 21 C49 18 46 16 44 18 L36 28 C37 14 35 6 32 6 Z"/>
-  </svg>`;
-
-  function fillTracksToFullPageHeight() {
-    const fullH = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight,
-      window.innerHeight
-    );
-    const usableH = Math.max(300, fullH - 250);
-    layer.style.height = usableH + 'px';
-
-    const stepPx = 115;
-    const count = Math.ceil(usableH / stepPx);
-    let html = '';
-    for (let i = 0; i < count; i++) {
-      const topPx = 12 + i * stepPx;
-      const isLeft = i % 2 === 0;
-      const side = isLeft ? 'left:2px;' : 'right:2px;';
-      const rot = isLeft ? 'rotate(14deg)' : 'rotate(-14deg)';
-      html += `<div style="position:absolute; top:${topPx}px; ${side} transform:${rot};">${trackSvg}</div>`;
-    }
-    layer.innerHTML = html;
-  }
-
-  fillTracksToFullPageHeight();
-  if (window._trackResizeObs) window._trackResizeObs.disconnect();
-  if ('ResizeObserver' in window) {
-    window._trackResizeObs = new ResizeObserver(fillTracksToFullPageHeight);
-    window._trackResizeObs.observe(document.body);
-  }
 }
 
 
