@@ -200,14 +200,15 @@ function shareExpeditionApp() {
 function setupLaunchPolish() {
   const statsBar = document.querySelector('.stats-bar');
   if (statsBar && !document.getElementById('sfxToggleBadge')) {
+    // Allow clean wrapping and compact mobile spacing so all 6 pills (including Share) fit comfortably!
+    statsBar.style.cssText += '; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px 7px; font-size:0.74rem; padding:6px 10px;';
     statsBar.insertAdjacentHTML('beforeend', `
       <span>|</span>
       <span id="sfxToggleBadge" onclick="toggleSfxMode()" style="cursor:pointer;" title="Toggle sound effects">${sfxEnabled ? '🔔 SFX' : '🔇 SFX'}</span>
       <span>|</span>
       <span onclick="openExpeditionTourModal()" style="cursor:pointer;" title="Open Quick Start Guide">❓ Guide</span>
-            <span>|</span>
+      <span>|</span>
       <span onclick="shareExpeditionApp()" style="cursor:pointer;" title="Share this app">📤 Share</span>
-
     `);
   }
 
@@ -230,42 +231,41 @@ function setupLaunchPolish() {
   }
   injectCertificateButton();
 
+  // Force full-viewport fixed dino tracks AFTER bootExpeditionApp finishes so they never stop halfway down!
+  applyFullViewportDinoTracks();
+  setTimeout(applyFullViewportDinoTracks, 400);
+
   if (!localStorage.getItem('expedicion_tour_seen')) {
     setTimeout(openExpeditionTourModal, 2800);
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', setupLaunchPolish);
-} else {
-  setupLaunchPolish();
-}
-
-// Fix 1: Keep side dino tracks spanning the full viewport while scrolling & clear of the header banner
-window.injectPaleoDecor = function() {
-  document.querySelectorAll('.paleo-track-layer, #paleoDecorLayer').forEach(el => el.remove());
+function applyFullViewportDinoTracks() {
+  // Remove any old short-page track layers created by earlier scripts
+  document.querySelectorAll('.paleo-track-layer, #paleoDecorLayer, .dino-tracks').forEach(el => el.remove());
 
   const layer = document.createElement('div');
   layer.id = 'paleoDecorLayer';
-  layer.style.cssText = 'position:fixed; top:195px; left:0; right:0; bottom:74px; pointer-events:none; z-index:0; overflow:hidden;';
+  layer.style.cssText = 'position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:0; overflow:hidden;';
 
   const trackSvg = `<svg viewBox="0 0 64 64" width="38" height="38" fill="rgba(132,118,79,0.16)">
     <path d="M32 6 C29 6 27 14 28 28 L20 18 C18 16 15 18 16 21 L24 35 C21 38 21 44 25 48 L28 56 L36 56 L39 48 C43 44 43 38 40 35 L48 21 C49 18 46 16 44 18 L36 28 C37 14 35 6 32 6 Z"/>
   </svg>`;
 
   let html = '';
-  for (let i = 0; i < 6; i++) {
-    const topPct = 4 + i * 17;
+  for (let i = 0; i < 8; i++) {
+    const topPct = 3 + i * 13;
     const isLeft = i % 2 === 0;
-    const side = isLeft ? 'left:4px;' : 'right:4px;';
+    const side = isLeft ? 'left:3px;' : 'right:3px;';
     const rot = isLeft ? 'rotate(14deg)' : 'rotate(-14deg)';
     html += `<div style="position:absolute; top:${topPct}%; ${side} transform:${rot};">${trackSvg}</div>`;
   }
   layer.innerHTML = html;
   document.body.prepend(layer);
-};
+}
+window.injectPaleoDecor = applyFullViewportDinoTracks;
 
-// Fix 2: Remove the 1px bottom underlay seam in Video Cinema Studio
+// Clean 1px bottom underlay seam in Video Cinema Studio
 (function cleanCinemaViewportSeam() {
   const origRender = window.renderStoryboardFrame;
   if (typeof origRender !== 'function') return;
@@ -283,5 +283,8 @@ window.injectPaleoDecor = function() {
   };
 })();
 
-if (typeof window.injectPaleoDecor === 'function') window.injectPaleoDecor();
-
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupLaunchPolish);
+} else {
+  setupLaunchPolish();
+}
