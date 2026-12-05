@@ -205,6 +205,9 @@ function setupLaunchPolish() {
       <span id="sfxToggleBadge" onclick="toggleSfxMode()" style="cursor:pointer;" title="Toggle sound effects">${sfxEnabled ? '🔔 SFX' : '🔇 SFX'}</span>
       <span>|</span>
       <span onclick="openExpeditionTourModal()" style="cursor:pointer;" title="Open Quick Start Guide">❓ Guide</span>
+            <span>|</span>
+      <span onclick="shareExpeditionApp()" style="cursor:pointer;" title="Share this app">📤 Share</span>
+
     `);
   }
 
