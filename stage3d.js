@@ -128,44 +128,64 @@ function renderStoryboardFrame(idx) {
 
 function narrateAndAdvanceScene(scene) {
   if (storyboardTimer) clearTimeout(storyboardTimer);
+  const rate = typeof speechRate !== 'undefined' ? speechRate : 1.0;
   const wordCount = (scene.es || '').split(/\s+/).length;
-  const estDurationMs = Math.max(4000, Math.min(9000, wordCount * 500));
+  // Generous fallback duration scaled by speech rate (only used if browser lacks speechSynthesis)
+  const fallbackMs = Math.max(5500, Math.round((wordCount * 750) / rate));
 
   if ('speechSynthesis' in window && scene.es) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(scene.es);
     u.lang = 'es-MX';
-    u.rate = typeof speechRate !== 'undefined' ? speechRate : 1.0;
+    u.rate = rate;
     const voices = window.speechSynthesis.getVoices();
     const esVoice = voices.find(v => v.lang.startsWith('es'));
     if (esVoice) u.voice = esVoice;
 
-    u.onend = () => {
-      if (!isAutoPlayingMovie) return;
+    let finished = false;
+    const advanceAfterSpeech = () => {
+      if (finished || !isAutoPlayingMovie) return;
+      finished = true;
       storyboardTimer = setTimeout(() => {
+        if (!isAutoPlayingMovie) return;
         if (currentSceneIdx < storyScenes.length - 1) {
           renderStoryboardFrame(currentSceneIdx + 1);
         } else {
           isAutoPlayingMovie = false;
           renderStoryboardFrame(currentSceneIdx);
         }
-      }, 850);
+      }, 950);
     };
+
+    u.onend = advanceAfterSpeech;
+    u.onerror = advanceAfterSpeech;
+
+    // Keep speechSynthesis alive on mobile browsers for longer sentences
+    const keepAlive = setInterval(() => {
+      if (!window.speechSynthesis.speaking || finished) {
+        clearInterval(keepAlive);
+      } else {
+        window.speechSynthesis.resume();
+      }
+    }, 3000);
+
     window.speechSynthesis.speak(u);
 
+    // Extended safety net (only triggers if speech completely stalls past ~2.5x normal speaking time)
     storyboardTimer = setTimeout(() => {
-      if (isAutoPlayingMovie && currentSceneIdx < storyScenes.length - 1) {
-        renderStoryboardFrame(currentSceneIdx + 1);
+      if (!window.speechSynthesis.speaking && !finished) {
+        advanceAfterSpeech();
       }
-    }, estDurationMs + 1500);
+    }, fallbackMs * 2.2);
   } else {
     storyboardTimer = setTimeout(() => {
       if (isAutoPlayingMovie && currentSceneIdx < storyScenes.length - 1) {
         renderStoryboardFrame(currentSceneIdx + 1);
       }
-    }, estDurationMs);
+    }, fallbackMs);
   }
 }
+
 
 function stepStoryScene(dir) {
   isAutoPlayingMovie = false;
