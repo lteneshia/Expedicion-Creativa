@@ -173,10 +173,14 @@ function injectCertificateButton() {
         <button id="printCertBtn" type="button" class="btn" style="width:100%; font-size:0.8rem; padding:8px 14px;" onclick="printOfficialCertificate()">
           📜 Print Official Museum Certificate
         </button>
+        <p style="margin:8px 0 0; font-size:0.74rem; color:#5c635e; line-height:1.35;">
+          💾 Progress saves automatically on this device—copy your <strong>Save Code</strong> above to back up before clearing browser data or switching devices.
+        </p>
       </div>
     `);
   }
 }
+
 
 function setupLaunchPolish() {
   const statsBar = document.querySelector('.stats-bar');
