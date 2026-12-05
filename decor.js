@@ -7,7 +7,7 @@ function injectPaleoDecor() {
     `;
   }
 
-    const navIcons = [
+  const navIcons = [
     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-10 10H4v-6L14 4z"/></svg><span>Dig Site</span>`,
     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg><span>Games</span>`,
     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12a2 2 0 1 0 2 2 5 5 0 1 0-5-5"/></svg><span>Codex</span>`,
@@ -16,7 +16,6 @@ function injectPaleoDecor() {
     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4M8 20h8"/></svg><span>Vault</span>`,
     `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Index</span>`
   ];
-
 
   document.querySelectorAll('nav button').forEach((btn, i) => {
     if (navIcons[i]) btn.innerHTML = navIcons[i];
@@ -27,11 +26,15 @@ function injectPaleoDecor() {
 
 function injectJurassicBackdrop() {
   const container = document.querySelector('.container');
-  if (!container || document.getElementById('jurassicBackdrop')) return;
+  if (!container) return;
 
-  const layer = document.createElement('div');
-  layer.id = 'jurassicBackdrop';
-  layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;';
+  let layer = document.getElementById('jurassicBackdrop');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'jurassicBackdrop';
+    layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;';
+    container.prepend(layer);
+  }
 
   const watercolorTrack = (x, y, scale, rot, flipX = 1) => `
     <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale * flipX}, ${scale})" opacity="0.46">
@@ -47,25 +50,37 @@ function injectJurassicBackdrop() {
       <circle cx="12" cy="14" r="1.3" fill="#6b5638"/>
     </g>`;
 
-  let leftTracks = '', rightTracks = '';
-  const sizes = [0.64, 0.86, 0.72, 0.90, 0.68, 0.82];
-  for (let i = 0; i < 6; i++) {
-    const y = 440 + i * 245;
-    const s1 = sizes[i % sizes.length];
-    const s2 = sizes[(i + 2) % sizes.length];
-    leftTracks += watercolorTrack(14, y, s1, -11, 1);
-    leftTracks += watercolorTrack(28, y + 115, s2, 9, -1);
-    rightTracks += watercolorTrack(16, y + 55, s2, -9, 1);
-    rightTracks += watercolorTrack(30, y + 170, s1, 11, -1);
+  const renderTracks = () => {
+    const h = Math.max(container.scrollHeight, window.innerHeight);
+    if (Number(layer.dataset.renderedH) === h) return;
+    layer.dataset.renderedH = h;
+
+    const sizes = [0.64, 0.86, 0.72, 0.90, 0.68, 0.82];
+    const rows = Math.ceil(h / 245) + 1;
+    let leftTracks = '', rightTracks = '';
+
+    for (let i = 0; i < rows; i++) {
+      const y = 380 + i * 245;
+      const s1 = sizes[i % sizes.length];
+      const s2 = sizes[(i + 2) % sizes.length];
+      leftTracks += watercolorTrack(14, y, s1, -11, 1);
+      leftTracks += watercolorTrack(28, y + 115, s2, 9, -1);
+      rightTracks += watercolorTrack(16, y + 55, s2, -9, 1);
+      rightTracks += watercolorTrack(30, y + 170, s1, 11, -1);
+    }
+
+    layer.innerHTML = `
+      <svg width="46" height="${h}" viewBox="0 0 46 ${h}" style="position:absolute; left:1px; top:0;">${leftTracks}</svg>
+      <svg width="46" height="${h}" viewBox="0 0 46 ${h}" style="position:absolute; right:1px; top:0;">${rightTracks}</svg>
+    `;
+  };
+
+  renderTracks();
+  if (!container._trackObserver) {
+    container._trackObserver = new ResizeObserver(renderTracks);
+    container._trackObserver.observe(container);
   }
-
-  layer.innerHTML = `
-    <svg width="46" height="1850" viewBox="0 0 46 1850" style="position:absolute; left:1px; top:0;">${leftTracks}</svg>
-    <svg width="46" height="1850" viewBox="0 0 46 1850" style="position:absolute; right:1px; top:0;">${rightTracks}</svg>
-  `;
-  container.prepend(layer);
 }
-
 
 document.addEventListener('click', e => {
   const btn = e.target.closest('.btn, .btn-alt');
