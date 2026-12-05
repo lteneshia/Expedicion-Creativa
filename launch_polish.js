@@ -181,6 +181,21 @@ function injectCertificateButton() {
   }
 }
 
+function shareExpeditionApp() {
+  playSfx('tap');
+  const shareData = {
+    title: 'Excavación Lingüística',
+    text: 'Learn 1,100+ Spanish words, play Dino Games, and direct bilingual dinosaur movies!',
+    url: window.location.href
+  };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(window.location.href);
+    alert('🔗 Expedition link copied to clipboard!');
+  }
+}
+
 
 function setupLaunchPolish() {
   const statsBar = document.querySelector('.stats-bar');
