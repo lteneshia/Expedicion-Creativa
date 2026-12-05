@@ -85,16 +85,23 @@ function renderStoryboardFrame(idx) {
     <span onclick="manualJumpScene(${i})" style="display:inline-block; width:${i === currentSceneIdx ? '18px' : '7px'}; height:7px; border-radius:999px; background:${i === currentSceneIdx ? '#176564' : 'rgba(166,138,86,0.45)'}; cursor:pointer; transition:all 0.25s ease;"></span>
   `).join('');
 
-  // Build the cinema frame once, then only swap the video src so mobile Safari/Chrome never revokes autoplay!
-  if (!document.getElementById('cinemaCardShell')) {
-    box.innerHTML = `
-      <div id="cinemaCardShell" style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
-        <div id="cinemaViewport" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
-          <video id="activeSceneVideo" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="scene_jungle.png"
-            style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
-          <video id="preloadNextVideo" muted playsinline preload="auto" style="display:none;"></video>
-          <img id="fallbackSceneImg" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
+  // Build one pre-decoded <video> layer per scene in the story for 0ms instant crossfades
+  const deckKey = storyScenes.map(sc => sc.videoFile).join('|');
+  const existingShell = document.getElementById('cinemaCardShell');
 
+  if (!existingShell || existingShell.dataset.deck !== deckKey) {
+    const videoLayersHtml = storyScenes.map((sc, vIdx) => `
+      <video id="sceneVid_${vIdx}" src="${sc.videoFile}" poster="${sc.fallbackImg || 'scene_jungle.png'}"
+        loop muted playsinline webkit-playsinline preload="auto"
+        onerror="this.style.display='none';"
+        style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:${vIdx === currentSceneIdx ? '1' : '0'}; transition:opacity 0.25s ease; pointer-events:none;"></video>
+    `).join('');
+
+    box.innerHTML = `
+      <div id="cinemaCardShell" data-deck="${deckKey}" style="width:100%; max-width:660px; border-radius:16px; border:2px solid #a68a56; overflow:hidden; background:#142827; box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+        <div id="cinemaViewport" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:radial-gradient(circle at center, #1b3836 0%, #0e1c1b 100%);">
+          <img src="scene_jungle.png" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.45;" />
+          ${videoLayersHtml}
           <div id="cinemaSceneBadge" style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(24,27,25,0.8); color:#e6d6b5; border:1px solid rgba(216,199,163,0.45); border-radius:999px; padding:3px 10px; font-size:0.7rem; font-weight:700;"></div>
           <canvas id="fxOverlay" width="660" height="370" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
         </div>
@@ -117,7 +124,6 @@ function renderStoryboardFrame(idx) {
     startDustCanvas();
   }
 
-  // Update badge, subtitles, dots & auto button
   document.getElementById('cinemaSceneBadge').innerText = `🎬 Scene ${currentSceneIdx + 1}/${storyScenes.length} · ${s.tag}`;
   document.getElementById('cinemaSubEs').innerText = s.es;
   document.getElementById('cinemaSubEn').innerText = s.en;
@@ -129,34 +135,22 @@ function renderStoryboardFrame(idx) {
     autoBtn.innerText = isAutoPlayingMovie ? '⏸️ Auto' : '▶️ Auto';
   }
 
-  // Swap source on the persistent video element + show instant fallback poster
-  const vidEl = document.getElementById('activeSceneVideo');
-  const fbImg = document.getElementById('fallbackSceneImg');
-  if (vidEl && fbImg) {
-    fbImg.style.display = 'none';
-    vidEl.style.display = 'block';
-    vidEl.poster = s.fallbackImg || 'scene_jungle.png';
-    vidEl.muted = true;
-    vidEl.onerror = () => {
-      vidEl.style.display = 'none';
-      fbImg.src = s.fallbackImg;
-      fbImg.style.display = 'block';
-    };
-    vidEl.src = s.videoFile;
-    vidEl.load();
-    vidEl.play().catch(() => {});
-  }
-
-  // Silently pre-buffer the NEXT scene's .mp4 in the background so transitions are instant!
-  const nextScene = storyScenes[(currentSceneIdx + 1) % storyScenes.length];
-  const preVid = document.getElementById('preloadNextVideo');
-  if (preVid && nextScene && nextScene.videoFile !== s.videoFile) {
-    preVid.src = nextScene.videoFile;
-    preVid.load();
-  }
+  // Crossfade to the pre-buffered video layer for this scene
+  storyScenes.forEach((_, vIdx) => {
+    const v = document.getElementById(`sceneVid_${vIdx}`);
+    if (!v) return;
+    if (vIdx === currentSceneIdx) {
+      v.style.opacity = '1';
+      v.play().catch(() => {});
+    } else {
+      v.style.opacity = '0';
+      v.pause();
+    }
+  });
 
   if (isAutoPlayingMovie) narrateAndAdvanceScene(s);
 }
+
 
 
 
