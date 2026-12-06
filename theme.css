@@ -36,6 +36,7 @@ body {
 .container {
   max-width: 820px;
   min-height: calc(100vh - 106px);
+  min-height: calc(100dvh - 106px);
   margin: 0 auto;
   background-color: var(--parchment);
   background-image:
