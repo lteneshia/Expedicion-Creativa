@@ -51,16 +51,19 @@ function injectJurassicBackdrop() {
     </g>`;
 
   const renderTracks = () => {
+    const header = container.querySelector('header');
+    const startY = (header ? header.offsetHeight : 380) + 42;
     const h = Math.max(container.scrollHeight, window.innerHeight);
-    if (Number(layer.dataset.renderedH) === h) return;
-    layer.dataset.renderedH = h;
+    const key = `${h}_${startY}`;
+    if (layer.dataset.renderedKey === key) return;
+    layer.dataset.renderedKey = key;
 
     const sizes = [0.64, 0.86, 0.72, 0.90, 0.68, 0.82];
-    const rows = Math.ceil(h / 245) + 1;
+    const rows = Math.ceil((h - startY) / 245) + 1;
     let leftTracks = '', rightTracks = '';
 
     for (let i = 0; i < rows; i++) {
-      const y = 380 + i * 245;
+      const y = startY + i * 245;
       const s1 = sizes[i % sizes.length];
       const s2 = sizes[(i + 2) % sizes.length];
       leftTracks += watercolorTrack(14, y, s1, -11, 1);
@@ -82,12 +85,3 @@ function injectJurassicBackdrop() {
   }
 }
 
-document.addEventListener('click', e => {
-  const btn = e.target.closest('.btn, .btn-alt');
-  if (!btn || !btn.parentElement) return;
-  const siblings = btn.parentElement.querySelectorAll('.btn, .btn-alt');
-  if (siblings.length > 1) {
-    siblings.forEach(s => s.classList.remove('active-sub'));
-    btn.classList.add('active-sub');
-  }
-});
