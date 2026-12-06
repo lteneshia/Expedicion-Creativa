@@ -206,9 +206,10 @@ function openStreakModal() {
         <div style="width:100%; height:9px; background:#e5e2d9; border-radius:999px; overflow:hidden;">
           <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #176564, #3b6e4c); transition:width 0.3s ease;"></div>
         </div>
-        <div style="font-size:0.72rem; color:#5c635e; margin-top:5px;">
-          ${rank.level === 1 ? 'Next Rank at 5-Day Streak or 250 Total XP → Goal rises to 50 XP + 2 Daily Tasks!' : rank.level === 2 ? 'Next Rank at 14-Day Streak or 750 Total XP → Goal rises to 75 XP + 3 Daily Tasks!' : 'Maximum Paleontologist Rank Achieved! (75 XP + 3 Daily Tasks)'}
+               <div style="font-size:0.72rem; color:#5c635e; margin-top:5px;">
+          ${rank.level === 1 ? 'Next Rank at 5-Day Streak or 750 Total XP → Goal rises to 300 XP + 2 Daily Tasks!' : rank.level === 2 ? 'Next Rank at 14-Day Streak or 2,000 Total XP → Goal rises to 550 XP + 3 Daily Tasks!' : 'Maximum Paleontologist Rank Achieved! (550 XP + 3 Daily Tasks)'}
         </div>
+
       </div>
 
       <div style="font-size:0.76rem; font-weight:700; color:#176564; margin-bottom:5px;">This Week's Dig Stamps</div>
