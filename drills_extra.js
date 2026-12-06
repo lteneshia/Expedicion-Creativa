@@ -28,13 +28,18 @@ function startSerEstarLab() {
     </div>
     <p style="color:#5c635e; font-size:0.86rem; margin:4px 0;">"${currentSerQ.en}"</p>
     <div class="es-word" style="font-size:1.55rem; margin:10px 0;">${currentSerQ.es}</div>
-    ${choices.map(c => `<button type="button" class="choice-btn" onclick="checkSerEstar('${c}')">${c}</button>`).join('')}
+    ${choices.map(c => `
+      <div style="display:flex; gap:6px; align-items:center; margin:6px 0;">
+        <button type="button" class="choice-btn" style="margin:0; flex:1;" onclick="checkSerEstar('${c}')">${c}</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:10px 12px; flex-shrink:0;" onclick="speak('${c}')">🔊</button>
+      </div>`).join('')}
     <div style="margin-top:8px;">
       <button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startSerEstarLab()">⏭️ Skip Sentence</button>
     </div>
     <div id="serFeedback"></div>
   `;
 }
+
 
 function checkSerEstar(picked) {
   if (document.getElementById('nextSerBtn')) return;
@@ -110,13 +115,18 @@ function startLocationMapper() {
     <div style="font-size:1.15rem; font-weight:700; color:#176564; margin-bottom:10px;">
       ${currentLocQ.esPrefix} <span style="border-bottom:2px dashed #a68a56; padding:0 14px;">_____</span> ${currentLocQ.esSuffix}
     </div>
-    ${choices.map(c => `<button type="button" class="choice-btn" onclick="checkLocationMapper('${c}')">${c}</button>`).join('')}
+    ${choices.map(c => `
+      <div style="display:flex; gap:6px; align-items:center; margin:6px 0;">
+        <button type="button" class="choice-btn" style="margin:0; flex:1;" onclick="checkLocationMapper('${c}')">${c}</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:10px 12px; flex-shrink:0;" onclick="speak('${c}')">🔊</button>
+      </div>`).join('')}
     <div style="margin-top:8px;">
       <button type="button" class="btn btn-alt" style="font-size:0.76rem;" onclick="startLocationMapper()">⏭️ Skip Diagram</button>
     </div>
     <div id="locFeedback" style="margin-top:10px;"></div>
   `;
 }
+
 function checkLocationMapper(picked) {
   if (document.getElementById('nextLocBtn')) return;
   const isRight = picked === currentLocQ.ans;
