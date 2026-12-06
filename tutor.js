@@ -125,13 +125,18 @@ function nextDynamicTutor() {
     <div style="font-size:0.88rem; color:#475569; margin-bottom:10px;">
       <strong>Verb:</strong> ${item.verb} &nbsp;|&nbsp; <strong>Who:</strong> ${item.who} &nbsp;|&nbsp; <strong>Time:</strong> ${item.tense}
     </div>
-    ${item.options.map(opt => `<button type="button" class="choice-btn" onclick="teachChoice('${opt}')">${opt}</button>`).join('')}
+    ${item.options.map(opt => `
+      <div style="display:flex; gap:6px; align-items:center; margin:6px 0;">
+        <button type="button" class="choice-btn" style="margin:0; flex:1;" onclick="teachChoice('${opt}')">${opt}</button>
+        <button type="button" class="btn btn-alt" style="margin:0; padding:10px 12px; flex-shrink:0;" onclick="speak('${opt}')">🔊</button>
+      </div>`).join('')}
     <div style="margin-top:8px;">
       <button type="button" class="btn btn-alt" style="font-size:0.78rem;" onclick="nextDynamicTutor()">⏭️ Skip Sentence</button>
     </div>
     <div id="tutorCoachBox" style="margin-top:12px; text-align:left;"></div>
   `;
 }
+
 
 function teachChoice(picked) {
   const item = currentDynamicQ;
