@@ -177,12 +177,11 @@ function initDigSite() {
       <select id="unifiedDeckSelect" style="display:${unifiedMode === 'add' ? 'none' : 'block'}; margin:0;" onchange="changeUnifiedDeck()">
         ${reviewOption}
         ${groupedOptions}
-              ${(typeof REVIEW_DECK_NAME !== 'undefined' && unifiedCat === REVIEW_DECK_NAME) ? `
+      </select>
+      ${(typeof REVIEW_DECK_NAME !== 'undefined' && unifiedCat === REVIEW_DECK_NAME && unifiedMode !== 'add') ? `
         <div style="text-align:right; margin-top:6px;">
           <button type="button" class="btn btn-alt" style="margin:0; padding:4px 10px; font-size:0.74rem;" onclick="clearMissedReviewQueue()">🗑️ Clear Review Queue</button>
         </div>` : ''}
-
-      </select>
     </div>
 
     <div id="gameArea" data-home-id="labStageBox" class="card"></div>
