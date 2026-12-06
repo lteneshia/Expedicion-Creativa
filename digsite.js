@@ -136,6 +136,13 @@ function setupQuizOrder(modeType) {
   }
   unifiedQuizOrder = modeType === 'quick' ? sourceList.slice(0, Math.min(10, sourceList.length)) : sourceList;
 }
+function clearMissedReviewQueue() {
+  if (!confirm("Clear all words from your Field Review queue?")) return;
+  localStorage.removeItem('expedicion_missed_specimens');
+  if (typeof syncMissedReviewCategory === 'function') syncMissedReviewCategory();
+  unifiedCat = "Primer Contacto (Essentials & Greetings)";
+  initDigSite();
+}
 
 function initDigSite() {
   if (typeof syncMissedReviewCategory === 'function') syncMissedReviewCategory();
