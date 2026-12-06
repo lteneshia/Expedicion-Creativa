@@ -200,15 +200,23 @@ function shareExpeditionApp() {
 function setupLaunchPolish() {
   const statsBar = document.querySelector('.stats-bar');
   if (statsBar && !document.getElementById('sfxToggleBadge')) {
-    // Allow clean wrapping and compact mobile spacing so all 6 pills (including Share) fit comfortably!
-    statsBar.style.cssText += '; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px 7px; font-size:0.74rem; padding:6px 10px;';
+    statsBar.style.display = 'flex';
+    statsBar.style.flexWrap = 'wrap';
+    statsBar.style.justifyContent = 'center';
+    statsBar.style.alignItems = 'center';
+    statsBar.style.gap = '6px 8px';
+    statsBar.style.maxWidth = '100%';
+    statsBar.style.borderRadius = '18px';
+    statsBar.style.fontSize = '0.75rem';
+    statsBar.style.padding = '7px 12px';
+
     statsBar.insertAdjacentHTML('beforeend', `
       <span>|</span>
-      <span id="sfxToggleBadge" onclick="toggleSfxMode()" style="cursor:pointer;" title="Toggle sound effects">${sfxEnabled ? '🔔 SFX' : '🔇 SFX'}</span>
+      <span id="sfxToggleBadge" onclick="toggleSfxMode()" style="cursor:pointer; white-space:nowrap;" title="Toggle sound effects">${sfxEnabled ? '🔔 SFX' : '🔇 SFX'}</span>
       <span>|</span>
-      <span onclick="openExpeditionTourModal()" style="cursor:pointer;" title="Open Quick Start Guide">❓ Guide</span>
+      <span onclick="openExpeditionTourModal()" style="cursor:pointer; white-space:nowrap;" title="Open Quick Start Guide">❓ Guide</span>
       <span>|</span>
-      <span onclick="shareExpeditionApp()" style="cursor:pointer;" title="Share this app">📤 Share</span>
+      <span onclick="shareExpeditionApp()" style="cursor:pointer; white-space:nowrap;" title="Share this app">📤 Share</span>
     `);
   }
 
@@ -231,9 +239,8 @@ function setupLaunchPolish() {
   }
   injectCertificateButton();
 
-  // Force full-viewport fixed dino tracks AFTER bootExpeditionApp finishes so they never stop halfway down!
   applyFullViewportDinoTracks();
-  setTimeout(applyFullViewportDinoTracks, 400);
+  if (typeof injectJurassicBackdrop === 'function') injectJurassicBackdrop();
 
   if (!localStorage.getItem('expedicion_tour_seen')) {
     setTimeout(openExpeditionTourModal, 2800);
