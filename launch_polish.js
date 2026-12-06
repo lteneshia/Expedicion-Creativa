@@ -176,10 +176,14 @@ function injectCertificateButton() {
         <p style="margin:8px 0 0; font-size:0.74rem; color:#5c635e; line-height:1.35;">
           💾 Progress saves automatically on this device—copy your <strong>Save Code</strong> above to back up before clearing browser data or switching devices.
         </p>
+        <p style="margin:6px 0 0; font-size:0.7rem; color:#78756c; line-height:1.35;">
+          🔒 <strong>Privacy Policy:</strong> Excavación Lingüística does not collect, sell, or transmit personal data. Your name, XP, and progress stay 100% offline in your device's local storage.
+        </p>
       </div>
     `);
   }
 }
+
 
 function shareExpeditionApp() {
   playSfx('tap');
